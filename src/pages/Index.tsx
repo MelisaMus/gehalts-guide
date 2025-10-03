@@ -1,12 +1,55 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+import { TariffCalculator } from "@/components/TariffCalculator";
+import { FileText, BookOpen } from "lucide-react";
 
 const Index = () => {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background">
-      <div className="text-center">
-        <h1 className="mb-4 text-4xl font-bold">Welcome to Your Blank App</h1>
-        <p className="text-xl text-muted-foreground">Start building your amazing project here!</p>
-      </div>
+    <div className="min-h-screen bg-background">
+      <header className="border-b border-border bg-card shadow-sm">
+        <div className="container mx-auto px-4 py-6">
+          <div className="flex items-center gap-3">
+            <div className="p-2 rounded-lg bg-gradient-to-br from-primary to-primary/80">
+              <FileText className="h-8 w-8 text-primary-foreground" />
+            </div>
+            <div>
+              <h1 className="text-3xl font-bold text-foreground">Digitaler Personalkostenrechner</h1>
+              <p className="text-sm text-muted-foreground">Tarife 2025 für TV-L und TV-Ärzte</p>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main className="container mx-auto px-4 py-8">
+        <div className="mb-8 p-6 rounded-lg bg-card border border-border shadow-sm">
+          <div className="flex items-start gap-3">
+            <BookOpen className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
+            <div className="space-y-2">
+              <h2 className="font-semibold text-foreground">Über diesen Rechner</h2>
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                Dieser Rechner ermöglicht die präzise Berechnung von Personalkosten nach deutschen Tarifverträgen. 
+                Er berücksichtigt sowohl den <strong>TV-L</strong> (Tarifvertrag für den öffentlichen Dienst der Länder) 
+                als auch den <strong>TV-Ärzte</strong> (Tarifvertrag für Ärztinnen und Ärzte an Universitätskliniken).
+              </p>
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                Die Berechnung umfasst das Bruttogehalt, den Arbeitgeberanteil (ca. 20,8% für Sozialversicherungsbeiträge) 
+                sowie die Gesamtpersonalkosten. Vollzeitäquivalente (VZÄ) werden automatisch berücksichtigt.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <TariffCalculator />
+
+        <footer className="mt-12 pt-8 border-t border-border">
+          <div className="text-center text-sm text-muted-foreground">
+            <p className="mb-2">
+              Tarifdaten basieren auf den offiziellen Tarifverträgen TV-L und TV-Ärzte für das Jahr 2025.
+            </p>
+            <p className="text-xs">
+              Die Berechnungen dienen als Orientierung. Für verbindliche Auskünfte wenden Sie sich bitte an Ihre Personalabteilung.
+            </p>
+          </div>
+        </footer>
+      </main>
     </div>
   );
 };

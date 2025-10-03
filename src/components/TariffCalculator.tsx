@@ -1,0 +1,169 @@
+import { useState } from "react";
+import { Card } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { getTariffData, TariffType } from "@/data/tariffData";
+import { calculatePersonnelCosts, CalculationResult } from "@/utils/calculations";
+import { ResultsDisplay } from "./ResultsDisplay";
+import { Calculator, Users } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+
+export const TariffCalculator = () => {
+  const { toast } = useToast();
+  const [tariffType, setTariffType] = useState<TariffType>("TVL");
+  const [selectedGrade, setSelectedGrade] = useState<string>("");
+  const [selectedStufe, setSelectedStufe] = useState<number>(1);
+  const [ftePercentage, setFtePercentage] = useState<number>(100);
+  const [result, setResult] = useState<CalculationResult | null>(null);
+
+  const tariffData = getTariffData(tariffType);
+
+  const handleCalculate = () => {
+    if (!selectedGrade) {
+      toast({
+        title: "Fehler",
+        description: "Bitte wählen Sie eine Entgeltgruppe aus.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (ftePercentage <= 0 || ftePercentage > 100) {
+      toast({
+        title: "Fehler",
+        description: "Bitte geben Sie einen gültigen VZÄ-Wert zwischen 0 und 100 ein.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const calculationResult = calculatePersonnelCosts(tariffType, selectedGrade, selectedStufe, ftePercentage);
+    
+    if (calculationResult) {
+      setResult(calculationResult);
+      toast({
+        title: "Berechnung erfolgreich",
+        description: "Die Personalkosten wurden berechnet.",
+      });
+    } else {
+      toast({
+        title: "Fehler",
+        description: "Berechnung fehlgeschlagen. Bitte überprüfen Sie Ihre Eingaben.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleTariffTypeChange = (value: TariffType) => {
+    setTariffType(value);
+    setSelectedGrade("");
+    setResult(null);
+  };
+
+  return (
+    <div className="max-w-5xl mx-auto space-y-6">
+      <Card className="p-6 shadow-[var(--shadow-elevated)] border-2">
+        <div className="flex items-center gap-3 mb-6">
+          <div className="p-3 rounded-lg bg-gradient-to-br from-primary to-primary/80">
+            <Calculator className="h-6 w-6 text-primary-foreground" />
+          </div>
+          <div>
+            <h2 className="text-2xl font-bold text-foreground">Personalkostenrechner</h2>
+            <p className="text-sm text-muted-foreground">Berechnung nach deutschen Tarifen 2025</p>
+          </div>
+        </div>
+
+        <div className="grid gap-6 md:grid-cols-2">
+          <div className="space-y-2">
+            <Label htmlFor="tariff-type" className="text-sm font-semibold text-foreground">
+              Tarifart
+            </Label>
+            <Select value={tariffType} onValueChange={handleTariffTypeChange}>
+              <SelectTrigger id="tariff-type" className="border-2">
+                <SelectValue placeholder="Tarifart auswählen" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="TVL">TV-L (Öffentlicher Dienst der Länder)</SelectItem>
+                <SelectItem value="AERZTE">TV-Ärzte (Universitätskliniken)</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="grade" className="text-sm font-semibold text-foreground">
+              Entgeltgruppe
+            </Label>
+            <Select value={selectedGrade} onValueChange={setSelectedGrade}>
+              <SelectTrigger id="grade" className="border-2">
+                <SelectValue placeholder="Entgeltgruppe auswählen" />
+              </SelectTrigger>
+              <SelectContent>
+                {tariffData.map((entry) => (
+                  <SelectItem key={entry.grade} value={entry.grade}>
+                    {entry.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="stufe" className="text-sm font-semibold text-foreground">
+              Erfahrungsstufe
+            </Label>
+            <Select value={selectedStufe.toString()} onValueChange={(value) => setSelectedStufe(Number(value))}>
+              <SelectTrigger id="stufe" className="border-2">
+                <SelectValue placeholder="Stufe auswählen" />
+              </SelectTrigger>
+              <SelectContent>
+                {[1, 2, 3, 4, 5, 6].map((stufe) => (
+                  <SelectItem key={stufe} value={stufe.toString()}>
+                    Stufe {stufe}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="fte" className="text-sm font-semibold text-foreground">
+              Vollzeitäquivalent (VZÄ) in %
+            </Label>
+            <div className="flex gap-2">
+              <Input
+                id="fte"
+                type="number"
+                min="0"
+                max="100"
+                step="0.1"
+                value={ftePercentage}
+                onChange={(e) => setFtePercentage(Number(e.target.value))}
+                className="border-2"
+                placeholder="100"
+              />
+              <div className="flex items-center px-3 rounded-md bg-muted border-2 border-border">
+                <Users className="h-4 w-4 text-muted-foreground" />
+              </div>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              100% = Vollzeit, 50% = Halbe Stelle
+            </p>
+          </div>
+        </div>
+
+        <Button 
+          onClick={handleCalculate} 
+          className="w-full mt-6 h-12 text-base font-semibold shadow-md hover:shadow-lg transition-all"
+          size="lg"
+        >
+          <Calculator className="mr-2 h-5 w-5" />
+          Personalkosten berechnen
+        </Button>
+      </Card>
+
+      {result && <ResultsDisplay result={result} />}
+    </div>
+  );
+};

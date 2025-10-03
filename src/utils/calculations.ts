@@ -1,4 +1,5 @@
 import { getTariffEntry, TariffType } from "@/data/tariffData";
+import { findMatchingDFGRate, getDFGYearlyRate, type DFGRate } from "@/data/dfgData";
 
 export interface CalculationResult {
   monthlyGross: number;
@@ -8,6 +9,10 @@ export interface CalculationResult {
   employerShare: number;
   totalPersonnelCost: number;
   ftePercentage: number;
+  dfgRate?: DFGRate;
+  dfgYearlyRate?: number;
+  dfgDifference?: number;
+  dfgDifferencePercentage?: number;
 }
 
 // Employer's share includes:
@@ -55,6 +60,18 @@ export const calculatePersonnelCosts = (
   // Total personnel cost
   const totalPersonnelCost = totalGrossWithBonus + employerShare;
 
+  // Find matching DFG rate if available
+  const dfgRate = findMatchingDFGRate(tariffType, grade, stufe, year);
+  let dfgYearlyRate: number | undefined;
+  let dfgDifference: number | undefined;
+  let dfgDifferencePercentage: number | undefined;
+
+  if (dfgRate) {
+    dfgYearlyRate = getDFGYearlyRate(dfgRate, ftePercentage);
+    dfgDifference = totalPersonnelCost - dfgYearlyRate;
+    dfgDifferencePercentage = (dfgDifference / dfgYearlyRate) * 100;
+  }
+
   return {
     monthlyGross,
     yearlyGross,
@@ -63,6 +80,10 @@ export const calculatePersonnelCosts = (
     employerShare,
     totalPersonnelCost,
     ftePercentage,
+    dfgRate,
+    dfgYearlyRate,
+    dfgDifference,
+    dfgDifferencePercentage,
   };
 };
 

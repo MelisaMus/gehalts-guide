@@ -1,6 +1,7 @@
 import { Card } from "@/components/ui/card";
-import { CalculationResult, formatCurrency } from "@/utils/calculations";
-import { TrendingUp, Calendar, User, Briefcase } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { CalculationResult, formatCurrency, formatPercentage } from "@/utils/calculations";
+import { TrendingUp, Calendar, User, Briefcase, TrendingDown, Minus } from "lucide-react";
 
 interface ResultsDisplayProps {
   result: CalculationResult;
@@ -63,6 +64,76 @@ export const ResultsDisplay = ({ result }: ResultsDisplayProps) => {
           </div>
         </div>
       </Card>
+
+      {result.dfgRate && result.dfgYearlyRate && (
+        <Card className="p-6 shadow-[var(--shadow-card)] border-2 bg-gradient-to-br from-accent/5 to-card">
+          <div className="flex items-center gap-2 mb-4">
+            <TrendingUp className="h-5 w-5 text-accent" />
+            <h3 className="text-lg font-semibold text-card-foreground">DFG Personalmittelsatz Vergleich</h3>
+          </div>
+          
+          <div className="space-y-4">
+            <div className="bg-muted/50 p-4 rounded-lg space-y-2">
+              <div className="flex justify-between items-start gap-4">
+                <div className="space-y-1">
+                  <p className="text-sm font-semibold text-foreground">{result.dfgRate.category}</p>
+                  <p className="text-xs text-muted-foreground">{result.dfgRate.tariffOrientation}</p>
+                  <p className="text-xs text-muted-foreground italic">{result.dfgRate.description}</p>
+                </div>
+                <div className="text-right">
+                  <p className="text-xs text-muted-foreground">DFG-Satz (jährlich)</p>
+                  <span className="text-lg font-bold text-foreground">{formatCurrency(result.dfgYearlyRate)}</span>
+                </div>
+              </div>
+            </div>
+            
+            <div className="border-t pt-4 space-y-3">
+              <div className="flex justify-between items-center p-3 rounded-lg bg-muted/30">
+                <span className="text-sm font-medium">Differenz zu DFG-Satz</span>
+                <div className="flex items-center gap-2">
+                  {result.dfgDifference !== undefined && result.dfgDifference > 0 && (
+                    <>
+                      <TrendingUp className="h-4 w-4 text-destructive" />
+                      <span className="font-bold text-destructive">+{formatCurrency(result.dfgDifference)}</span>
+                    </>
+                  )}
+                  {result.dfgDifference !== undefined && result.dfgDifference < 0 && (
+                    <>
+                      <TrendingDown className="h-4 w-4 text-green-600" />
+                      <span className="font-bold text-green-600">{formatCurrency(result.dfgDifference)}</span>
+                    </>
+                  )}
+                  {result.dfgDifference !== undefined && result.dfgDifference === 0 && (
+                    <>
+                      <Minus className="h-4 w-4 text-muted-foreground" />
+                      <span className="font-bold">{formatCurrency(0)}</span>
+                    </>
+                  )}
+                </div>
+              </div>
+              
+              {result.dfgDifferencePercentage !== undefined && (
+                <div className="flex justify-between items-center">
+                  <span className="text-sm text-muted-foreground">Prozentuale Abweichung</span>
+                  <Badge 
+                    variant={result.dfgDifferencePercentage > 0 ? "destructive" : "default"}
+                    className={result.dfgDifferencePercentage < 0 ? "bg-green-600 hover:bg-green-700" : ""}
+                  >
+                    {result.dfgDifferencePercentage > 0 ? "+" : ""}
+                    {formatPercentage(result.dfgDifferencePercentage)}
+                  </Badge>
+                </div>
+              )}
+            </div>
+            
+            <div className="text-xs text-muted-foreground bg-info/10 p-3 rounded border border-info/20">
+              <strong>Hinweis:</strong> DFG-Personalmittelsätze enthalten bereits alle Arbeitgeberanteile, 
+              Sozialversicherungsbeiträge und Jahressonderzahlung. Die Sätze basieren auf Vollzeitbeschäftigung 
+              und werden hier FTE-adjustiert angezeigt.
+            </div>
+          </div>
+        </Card>
+      )}
 
       <div className="text-xs text-muted-foreground bg-muted/30 p-4 rounded-lg border border-border">
         <p className="mb-2">

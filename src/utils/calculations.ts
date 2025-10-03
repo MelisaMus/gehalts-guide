@@ -3,6 +3,8 @@ import { getTariffEntry, TariffType } from "@/data/tariffData";
 export interface CalculationResult {
   monthlyGross: number;
   yearlyGross: number;
+  jahressonderzahlung: number;
+  totalGrossWithBonus: number;
   employerShare: number;
   totalPersonnelCost: number;
   ftePercentage: number;
@@ -39,15 +41,25 @@ export const calculatePersonnelCosts = (
   const monthlyGross = baseMonthlyGross * fteMultiplier;
   const yearlyGross = monthlyGross * 12;
 
-  // Calculate employer's share (social security contributions)
-  const employerShare = yearlyGross * EMPLOYER_SHARE_RATE;
+  // Calculate Jahressonderzahlung (annual special payment) - only for TV-L
+  const jahressonderzahlung = tariffEntry.jahressonderzahlung 
+    ? (monthlyGross * tariffEntry.jahressonderzahlung / 100)
+    : 0;
+
+  // Total gross including Jahressonderzahlung
+  const totalGrossWithBonus = yearlyGross + jahressonderzahlung;
+
+  // Calculate employer's share (social security contributions) on total gross
+  const employerShare = totalGrossWithBonus * EMPLOYER_SHARE_RATE;
 
   // Total personnel cost
-  const totalPersonnelCost = yearlyGross + employerShare;
+  const totalPersonnelCost = totalGrossWithBonus + employerShare;
 
   return {
     monthlyGross,
     yearlyGross,
+    jahressonderzahlung,
+    totalGrossWithBonus,
     employerShare,
     totalPersonnelCost,
     ftePercentage,

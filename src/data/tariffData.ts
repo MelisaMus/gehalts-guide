@@ -10,6 +10,7 @@ export interface TariffEntry {
   stufe4: number;
   stufe5: number;
   stufe6: number;
+  jahressonderzahlung?: number; // Percentage of monthly gross (only for TV-L)
 }
 
 export interface YearlyTariffData {
@@ -18,24 +19,24 @@ export interface YearlyTariffData {
   aerzte: TariffEntry[];
 }
 
-// TV-L 2025 Tariff Data (West)
+// TV-L 2025 Tariff Data (West) with Jahressonderzahlung
 const TVL_2025: TariffEntry[] = [
-  { grade: "E1", label: "E 1", stufe1: 2273, stufe2: 2444, stufe3: 2574, stufe4: 2744, stufe5: 2878, stufe6: 3021 },
-  { grade: "E2", label: "E 2", stufe1: 2381, stufe2: 2561, stufe3: 2699, stufe4: 2877, stufe5: 3021, stufe6: 3172 },
-  { grade: "E3", label: "E 3", stufe1: 2536, stufe2: 2732, stufe3: 2878, stufe4: 3071, stufe5: 3225, stufe6: 3387 },
-  { grade: "E4", label: "E 4", stufe1: 2699, stufe2: 2909, stufe3: 3071, stufe4: 3279, stufe5: 3444, stufe6: 3618 },
-  { grade: "E5", label: "E 5", stufe1: 2878, stufe2: 3101, stufe3: 3279, stufe4: 3503, stufe5: 3681, stufe6: 3868 },
-  { grade: "E6", label: "E 6", stufe1: 3071, stufe2: 3311, stufe3: 3503, stufe4: 3744, stufe5: 3932, stufe6: 4132 },
-  { grade: "E7", label: "E 7", stufe1: 3279, stufe2: 3537, stufe3: 3744, stufe4: 4004, stufe5: 4205, stufe6: 4418 },
-  { grade: "E8", label: "E 8", stufe1: 3503, stufe2: 3782, stufe3: 4004, stufe4: 4285, stufe5: 4501, stufe6: 4731 },
-  { grade: "E9a", label: "E 9a", stufe1: 3744, stufe2: 4044, stufe3: 4285, stufe4: 4589, stufe5: 4821, stufe6: 5070 },
-  { grade: "E9b", label: "E 9b", stufe1: 3932, stufe2: 4245, stufe3: 4501, stufe4: 4821, stufe5: 5068, stufe6: 5331 },
-  { grade: "E10", label: "E 10", stufe1: 4132, stufe2: 4461, stufe3: 4731, stufe4: 5070, stufe5: 5331, stufe6: 5609 },
-  { grade: "E11", label: "E 11", stufe1: 4418, stufe2: 4771, stufe3: 5070, stufe4: 5431, stufe5: 5708, stufe6: 6007 },
-  { grade: "E12", label: "E 12", stufe1: 4731, stufe2: 5107, stufe3: 5431, stufe4: 5819, stufe5: 6117, stufe6: 6437 },
-  { grade: "E13", label: "E 13", stufe1: 5070, stufe2: 5477, stufe3: 5819, stufe4: 6235, stufe5: 6557, stufe6: 6900 },
-  { grade: "E14", label: "E 14", stufe1: 5431, stufe2: 5870, stufe3: 6235, stufe4: 6686, stufe5: 7030, stufe6: 7397 },
-  { grade: "E15", label: "E 15", stufe1: 5819, stufe2: 6292, stufe3: 6686, stufe4: 7173, stufe5: 7544, stufe6: 7939 },
+  { grade: "E1", label: "E 1", stufe1: 2273, stufe2: 2444, stufe3: 2574, stufe4: 2744, stufe5: 2878, stufe6: 3021, jahressonderzahlung: 60 },
+  { grade: "E2", label: "E 2", stufe1: 2381, stufe2: 2561, stufe3: 2699, stufe4: 2877, stufe5: 3021, stufe6: 3172, jahressonderzahlung: 60 },
+  { grade: "E3", label: "E 3", stufe1: 2536, stufe2: 2732, stufe3: 2878, stufe4: 3071, stufe5: 3225, stufe6: 3387, jahressonderzahlung: 65 },
+  { grade: "E4", label: "E 4", stufe1: 2699, stufe2: 2909, stufe3: 3071, stufe4: 3279, stufe5: 3444, stufe6: 3618, jahressonderzahlung: 65 },
+  { grade: "E5", label: "E 5", stufe1: 2878, stufe2: 3101, stufe3: 3279, stufe4: 3503, stufe5: 3681, stufe6: 3868, jahressonderzahlung: 70 },
+  { grade: "E6", label: "E 6", stufe1: 3071, stufe2: 3311, stufe3: 3503, stufe4: 3744, stufe5: 3932, stufe6: 4132, jahressonderzahlung: 70 },
+  { grade: "E7", label: "E 7", stufe1: 3279, stufe2: 3537, stufe3: 3744, stufe4: 4004, stufe5: 4205, stufe6: 4418, jahressonderzahlung: 75 },
+  { grade: "E8", label: "E 8", stufe1: 3503, stufe2: 3782, stufe3: 4004, stufe4: 4285, stufe5: 4501, stufe6: 4731, jahressonderzahlung: 75 },
+  { grade: "E9a", label: "E 9a", stufe1: 3744, stufe2: 4044, stufe3: 4285, stufe4: 4589, stufe5: 4821, stufe6: 5070, jahressonderzahlung: 80 },
+  { grade: "E9b", label: "E 9b", stufe1: 3932, stufe2: 4245, stufe3: 4501, stufe4: 4821, stufe5: 5068, stufe6: 5331, jahressonderzahlung: 80 },
+  { grade: "E10", label: "E 10", stufe1: 4132, stufe2: 4461, stufe3: 4731, stufe4: 5070, stufe5: 5331, stufe6: 5609, jahressonderzahlung: 85 },
+  { grade: "E11", label: "E 11", stufe1: 4418, stufe2: 4771, stufe3: 5070, stufe4: 5431, stufe5: 5708, stufe6: 6007, jahressonderzahlung: 90 },
+  { grade: "E12", label: "E 12", stufe1: 4731, stufe2: 5107, stufe3: 5431, stufe4: 5819, stufe5: 6117, stufe6: 6437, jahressonderzahlung: 90 },
+  { grade: "E13", label: "E 13", stufe1: 5070, stufe2: 5477, stufe3: 5819, stufe4: 6235, stufe5: 6557, stufe6: 6900, jahressonderzahlung: 95 },
+  { grade: "E14", label: "E 14", stufe1: 5431, stufe2: 5870, stufe3: 6235, stufe4: 6686, stufe5: 7030, stufe6: 7397, jahressonderzahlung: 95 },
+  { grade: "E15", label: "E 15", stufe1: 5819, stufe2: 6292, stufe3: 6686, stufe4: 7173, stufe5: 7544, stufe6: 7939, jahressonderzahlung: 95 },
 ];
 
 // TV-Ärzte 2025 Tariff Data (University Clinics)
@@ -48,22 +49,22 @@ const TV_AERZTE_2025: TariffEntry[] = [
 
 // TV-L 2026 Tariff Data (Projected with ~3% increase)
 const TVL_2026: TariffEntry[] = [
-  { grade: "E1", label: "E 1", stufe1: 2341, stufe2: 2517, stufe3: 2651, stufe4: 2826, stufe5: 2964, stufe6: 3112 },
-  { grade: "E2", label: "E 2", stufe1: 2452, stufe2: 2638, stufe3: 2780, stufe4: 2963, stufe5: 3112, stufe6: 3267 },
-  { grade: "E3", label: "E 3", stufe1: 2612, stufe2: 2814, stufe3: 2964, stufe4: 3163, stufe5: 3322, stufe6: 3489 },
-  { grade: "E4", label: "E 4", stufe1: 2780, stufe2: 2996, stufe3: 3163, stufe4: 3377, stufe5: 3547, stufe6: 3727 },
-  { grade: "E5", label: "E 5", stufe1: 2964, stufe2: 3194, stufe3: 3377, stufe4: 3608, stufe5: 3791, stufe6: 3984 },
-  { grade: "E6", label: "E 6", stufe1: 3163, stufe2: 3410, stufe3: 3608, stufe4: 3856, stufe5: 4050, stufe6: 4256 },
-  { grade: "E7", label: "E 7", stufe1: 3377, stufe2: 3643, stufe3: 3856, stufe4: 4124, stufe5: 4331, stufe6: 4550 },
-  { grade: "E8", label: "E 8", stufe1: 3608, stufe2: 3895, stufe3: 4124, stufe4: 4414, stufe5: 4636, stufe6: 4873 },
-  { grade: "E9a", label: "E 9a", stufe1: 3856, stufe2: 4165, stufe3: 4414, stufe4: 4727, stufe5: 4966, stufe6: 5222 },
-  { grade: "E9b", label: "E 9b", stufe1: 4050, stufe2: 4372, stufe3: 4636, stufe4: 4966, stufe5: 5220, stufe6: 5491 },
-  { grade: "E10", label: "E 10", stufe1: 4256, stufe2: 4595, stufe3: 4873, stufe4: 5222, stufe5: 5491, stufe6: 5777 },
-  { grade: "E11", label: "E 11", stufe1: 4550, stufe2: 4914, stufe3: 5222, stufe4: 5594, stufe5: 5879, stufe6: 6187 },
-  { grade: "E12", label: "E 12", stufe1: 4873, stufe2: 5260, stufe3: 5594, stufe4: 5994, stufe5: 6301, stufe6: 6630 },
-  { grade: "E13", label: "E 13", stufe1: 5222, stufe2: 5641, stufe3: 5994, stufe4: 6422, stufe5: 6754, stufe6: 7107 },
-  { grade: "E14", label: "E 14", stufe1: 5594, stufe2: 6046, stufe3: 6422, stufe4: 6887, stufe5: 7241, stufe6: 7619 },
-  { grade: "E15", label: "E 15", stufe1: 5994, stufe2: 6481, stufe3: 6887, stufe4: 7388, stufe5: 7770, stufe6: 8177 },
+  { grade: "E1", label: "E 1", stufe1: 2341, stufe2: 2517, stufe3: 2651, stufe4: 2826, stufe5: 2964, stufe6: 3112, jahressonderzahlung: 60 },
+  { grade: "E2", label: "E 2", stufe1: 2452, stufe2: 2638, stufe3: 2780, stufe4: 2963, stufe5: 3112, stufe6: 3267, jahressonderzahlung: 60 },
+  { grade: "E3", label: "E 3", stufe1: 2612, stufe2: 2814, stufe3: 2964, stufe4: 3163, stufe5: 3322, stufe6: 3489, jahressonderzahlung: 65 },
+  { grade: "E4", label: "E 4", stufe1: 2780, stufe2: 2996, stufe3: 3163, stufe4: 3377, stufe5: 3547, stufe6: 3727, jahressonderzahlung: 65 },
+  { grade: "E5", label: "E 5", stufe1: 2964, stufe2: 3194, stufe3: 3377, stufe4: 3608, stufe5: 3791, stufe6: 3984, jahressonderzahlung: 70 },
+  { grade: "E6", label: "E 6", stufe1: 3163, stufe2: 3410, stufe3: 3608, stufe4: 3856, stufe5: 4050, stufe6: 4256, jahressonderzahlung: 70 },
+  { grade: "E7", label: "E 7", stufe1: 3377, stufe2: 3643, stufe3: 3856, stufe4: 4124, stufe5: 4331, stufe6: 4550, jahressonderzahlung: 75 },
+  { grade: "E8", label: "E 8", stufe1: 3608, stufe2: 3895, stufe3: 4124, stufe4: 4414, stufe5: 4636, stufe6: 4873, jahressonderzahlung: 75 },
+  { grade: "E9a", label: "E 9a", stufe1: 3856, stufe2: 4165, stufe3: 4414, stufe4: 4727, stufe5: 4966, stufe6: 5222, jahressonderzahlung: 80 },
+  { grade: "E9b", label: "E 9b", stufe1: 4050, stufe2: 4372, stufe3: 4636, stufe4: 4966, stufe5: 5220, stufe6: 5491, jahressonderzahlung: 80 },
+  { grade: "E10", label: "E 10", stufe1: 4256, stufe2: 4595, stufe3: 4873, stufe4: 5222, stufe5: 5491, stufe6: 5777, jahressonderzahlung: 85 },
+  { grade: "E11", label: "E 11", stufe1: 4550, stufe2: 4914, stufe3: 5222, stufe4: 5594, stufe5: 5879, stufe6: 6187, jahressonderzahlung: 90 },
+  { grade: "E12", label: "E 12", stufe1: 4873, stufe2: 5260, stufe3: 5594, stufe4: 5994, stufe5: 6301, stufe6: 6630, jahressonderzahlung: 90 },
+  { grade: "E13", label: "E 13", stufe1: 5222, stufe2: 5641, stufe3: 5994, stufe4: 6422, stufe5: 6754, stufe6: 7107, jahressonderzahlung: 95 },
+  { grade: "E14", label: "E 14", stufe1: 5594, stufe2: 6046, stufe3: 6422, stufe4: 6887, stufe5: 7241, stufe6: 7619, jahressonderzahlung: 95 },
+  { grade: "E15", label: "E 15", stufe1: 5994, stufe2: 6481, stufe3: 6887, stufe4: 7388, stufe5: 7770, stufe6: 8177, jahressonderzahlung: 95 },
 ];
 
 // TV-Ärzte 2026 Tariff Data (Projected with ~3% increase)

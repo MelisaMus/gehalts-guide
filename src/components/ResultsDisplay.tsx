@@ -27,10 +27,20 @@ export const ResultsDisplay = ({ result }: ResultsDisplayProps) => {
           <div className="flex justify-between items-center p-3 rounded-lg bg-muted/50">
             <div className="flex items-center gap-2">
               <TrendingUp className="h-4 w-4 text-muted-foreground" />
-              <span className="text-sm font-medium text-muted-foreground">Jährliches Bruttogehalt</span>
+              <span className="text-sm font-medium text-muted-foreground">Jährliches Bruttogehalt (12 Monate)</span>
             </div>
             <span className="text-lg font-bold text-foreground">{formatCurrency(result.yearlyGross)}</span>
           </div>
+
+          {result.jahressonderzahlung > 0 && (
+            <div className="flex justify-between items-center p-3 rounded-lg bg-accent/10 border border-accent/20">
+              <div className="flex items-center gap-2">
+                <TrendingUp className="h-4 w-4 text-accent" />
+                <span className="text-sm font-medium text-accent-foreground">Jahressonderzahlung</span>
+              </div>
+              <span className="text-lg font-bold text-accent">{formatCurrency(result.jahressonderzahlung)}</span>
+            </div>
+          )}
 
           <div className="flex justify-between items-center p-3 rounded-lg bg-secondary/10 border border-secondary/20">
             <div className="flex items-center gap-2">

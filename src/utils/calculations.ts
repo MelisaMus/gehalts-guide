@@ -19,11 +19,12 @@ const EMPLOYER_SHARE_RATE = 0.208;
 
 export const calculatePersonnelCosts = (
   tariffType: TariffType,
+  year: number,
   grade: string,
   stufe: number,
   ftePercentage: number
 ): CalculationResult | null => {
-  const tariffEntry = getTariffEntry(tariffType, grade);
+  const tariffEntry = getTariffEntry(tariffType, year, grade);
   
   if (!tariffEntry) {
     return null;

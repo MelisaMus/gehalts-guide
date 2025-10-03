@@ -1,4 +1,4 @@
-// TV-L 2025 Tariff Data (West)
+// Tariff Data Structure
 // Monthly gross salaries in EUR for different pay grades and experience levels
 
 export interface TariffEntry {
@@ -12,7 +12,14 @@ export interface TariffEntry {
   stufe6: number;
 }
 
-export const TVL_TARIFF_2025: TariffEntry[] = [
+export interface YearlyTariffData {
+  year: number;
+  tvl: TariffEntry[];
+  aerzte: TariffEntry[];
+}
+
+// TV-L 2025 Tariff Data (West)
+const TVL_2025: TariffEntry[] = [
   { grade: "E1", label: "E 1", stufe1: 2273, stufe2: 2444, stufe3: 2574, stufe4: 2744, stufe5: 2878, stufe6: 3021 },
   { grade: "E2", label: "E 2", stufe1: 2381, stufe2: 2561, stufe3: 2699, stufe4: 2877, stufe5: 3021, stufe6: 3172 },
   { grade: "E3", label: "E 3", stufe1: 2536, stufe2: 2732, stufe3: 2878, stufe4: 3071, stufe5: 3225, stufe6: 3387 },
@@ -32,22 +39,73 @@ export const TVL_TARIFF_2025: TariffEntry[] = [
 ];
 
 // TV-Ärzte 2025 Tariff Data (University Clinics)
-// Monthly gross salaries in EUR for different medical grades and experience levels
-
-export const TV_AERZTE_TARIFF_2025: TariffEntry[] = [
+const TV_AERZTE_2025: TariffEntry[] = [
   { grade: "AE1", label: "Ä 1 (Assistenzarzt)", stufe1: 5300, stufe2: 5610, stufe3: 5843, stufe4: 6208, stufe5: 6619, stufe6: 6985 },
   { grade: "AE2", label: "Ä 2 (Facharzt)", stufe1: 6985, stufe2: 7427, stufe3: 7752, stufe4: 8236, stufe5: 8773, stufe6: 9256 },
   { grade: "AE3", label: "Ä 3 (Oberarzt)", stufe1: 8352, stufe2: 8876, stufe3: 9265, stufe4: 9845, stufe5: 10488, stufe6: 11066 },
   { grade: "AE4", label: "Ä 4 (Leitender Oberarzt)", stufe1: 10070, stufe2: 10705, stufe3: 11176, stufe4: 11877, stufe5: 12654, stufe6: 13349 },
 ];
 
+// TV-L 2026 Tariff Data (Projected with ~3% increase)
+const TVL_2026: TariffEntry[] = [
+  { grade: "E1", label: "E 1", stufe1: 2341, stufe2: 2517, stufe3: 2651, stufe4: 2826, stufe5: 2964, stufe6: 3112 },
+  { grade: "E2", label: "E 2", stufe1: 2452, stufe2: 2638, stufe3: 2780, stufe4: 2963, stufe5: 3112, stufe6: 3267 },
+  { grade: "E3", label: "E 3", stufe1: 2612, stufe2: 2814, stufe3: 2964, stufe4: 3163, stufe5: 3322, stufe6: 3489 },
+  { grade: "E4", label: "E 4", stufe1: 2780, stufe2: 2996, stufe3: 3163, stufe4: 3377, stufe5: 3547, stufe6: 3727 },
+  { grade: "E5", label: "E 5", stufe1: 2964, stufe2: 3194, stufe3: 3377, stufe4: 3608, stufe5: 3791, stufe6: 3984 },
+  { grade: "E6", label: "E 6", stufe1: 3163, stufe2: 3410, stufe3: 3608, stufe4: 3856, stufe5: 4050, stufe6: 4256 },
+  { grade: "E7", label: "E 7", stufe1: 3377, stufe2: 3643, stufe3: 3856, stufe4: 4124, stufe5: 4331, stufe6: 4550 },
+  { grade: "E8", label: "E 8", stufe1: 3608, stufe2: 3895, stufe3: 4124, stufe4: 4414, stufe5: 4636, stufe6: 4873 },
+  { grade: "E9a", label: "E 9a", stufe1: 3856, stufe2: 4165, stufe3: 4414, stufe4: 4727, stufe5: 4966, stufe6: 5222 },
+  { grade: "E9b", label: "E 9b", stufe1: 4050, stufe2: 4372, stufe3: 4636, stufe4: 4966, stufe5: 5220, stufe6: 5491 },
+  { grade: "E10", label: "E 10", stufe1: 4256, stufe2: 4595, stufe3: 4873, stufe4: 5222, stufe5: 5491, stufe6: 5777 },
+  { grade: "E11", label: "E 11", stufe1: 4550, stufe2: 4914, stufe3: 5222, stufe4: 5594, stufe5: 5879, stufe6: 6187 },
+  { grade: "E12", label: "E 12", stufe1: 4873, stufe2: 5260, stufe3: 5594, stufe4: 5994, stufe5: 6301, stufe6: 6630 },
+  { grade: "E13", label: "E 13", stufe1: 5222, stufe2: 5641, stufe3: 5994, stufe4: 6422, stufe5: 6754, stufe6: 7107 },
+  { grade: "E14", label: "E 14", stufe1: 5594, stufe2: 6046, stufe3: 6422, stufe4: 6887, stufe5: 7241, stufe6: 7619 },
+  { grade: "E15", label: "E 15", stufe1: 5994, stufe2: 6481, stufe3: 6887, stufe4: 7388, stufe5: 7770, stufe6: 8177 },
+];
+
+// TV-Ärzte 2026 Tariff Data (Projected with ~3% increase)
+const TV_AERZTE_2026: TariffEntry[] = [
+  { grade: "AE1", label: "Ä 1 (Assistenzarzt)", stufe1: 5459, stufe2: 5778, stufe3: 6018, stufe4: 6394, stufe5: 6818, stufe6: 7194 },
+  { grade: "AE2", label: "Ä 2 (Facharzt)", stufe1: 7194, stufe2: 7650, stufe3: 7985, stufe4: 8483, stufe5: 9036, stufe6: 9534 },
+  { grade: "AE3", label: "Ä 3 (Oberarzt)", stufe1: 8603, stufe2: 9142, stufe3: 9543, stufe4: 10140, stufe5: 10803, stufe6: 11398 },
+  { grade: "AE4", label: "Ä 4 (Leitender Oberarzt)", stufe1: 10372, stufe2: 11026, stufe3: 11511, stufe4: 12233, stufe5: 13034, stufe6: 13749 },
+];
+
+// All tariff data organized by year
+export const TARIFF_DATA_BY_YEAR: YearlyTariffData[] = [
+  { year: 2025, tvl: TVL_2025, aerzte: TV_AERZTE_2025 },
+  { year: 2026, tvl: TVL_2026, aerzte: TV_AERZTE_2026 },
+];
+
 export type TariffType = "TVL" | "AERZTE";
 
-export const getTariffData = (type: TariffType): TariffEntry[] => {
-  return type === "TVL" ? TVL_TARIFF_2025 : TV_AERZTE_TARIFF_2025;
+// Get available years
+export const getAvailableYears = (): number[] => {
+  return TARIFF_DATA_BY_YEAR.map(data => data.year);
 };
 
-export const getTariffEntry = (type: TariffType, grade: string): TariffEntry | undefined => {
-  const data = getTariffData(type);
+// Get current year or latest available
+export const getCurrentYear = (): number => {
+  const currentYear = new Date().getFullYear();
+  const availableYears = getAvailableYears();
+  return availableYears.includes(currentYear) ? currentYear : Math.max(...availableYears);
+};
+
+// Get tariff data for a specific year and type
+export const getTariffData = (type: TariffType, year: number): TariffEntry[] => {
+  const yearData = TARIFF_DATA_BY_YEAR.find(data => data.year === year);
+  if (!yearData) {
+    // Fallback to latest year
+    const latestYear = TARIFF_DATA_BY_YEAR[TARIFF_DATA_BY_YEAR.length - 1];
+    return type === "TVL" ? latestYear.tvl : latestYear.aerzte;
+  }
+  return type === "TVL" ? yearData.tvl : yearData.aerzte;
+};
+
+export const getTariffEntry = (type: TariffType, year: number, grade: string): TariffEntry | undefined => {
+  const data = getTariffData(type, year);
   return data.find(entry => entry.grade === grade);
 };

@@ -4,21 +4,23 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { getTariffData, TariffType } from "@/data/tariffData";
+import { getTariffData, TariffType, getAvailableYears, getCurrentYear } from "@/data/tariffData";
 import { calculatePersonnelCosts, CalculationResult } from "@/utils/calculations";
 import { ResultsDisplay } from "./ResultsDisplay";
-import { Calculator, Users } from "lucide-react";
+import { Calculator, Users, Calendar } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 export const TariffCalculator = () => {
   const { toast } = useToast();
+  const [selectedYear, setSelectedYear] = useState<number>(getCurrentYear());
   const [tariffType, setTariffType] = useState<TariffType>("TVL");
   const [selectedGrade, setSelectedGrade] = useState<string>("");
   const [selectedStufe, setSelectedStufe] = useState<number>(1);
   const [ftePercentage, setFtePercentage] = useState<number>(100);
   const [result, setResult] = useState<CalculationResult | null>(null);
 
-  const tariffData = getTariffData(tariffType);
+  const availableYears = getAvailableYears();
+  const tariffData = getTariffData(tariffType, selectedYear);
 
   const handleCalculate = () => {
     if (!selectedGrade) {
@@ -39,7 +41,7 @@ export const TariffCalculator = () => {
       return;
     }
 
-    const calculationResult = calculatePersonnelCosts(tariffType, selectedGrade, selectedStufe, ftePercentage);
+    const calculationResult = calculatePersonnelCosts(tariffType, selectedYear, selectedGrade, selectedStufe, ftePercentage);
     
     if (calculationResult) {
       setResult(calculationResult);
@@ -76,6 +78,27 @@ export const TariffCalculator = () => {
         </div>
 
         <div className="grid gap-6 md:grid-cols-2">
+          <div className="space-y-2">
+            <Label htmlFor="year" className="text-sm font-semibold text-foreground">
+              Tarifjahr
+            </Label>
+            <Select value={selectedYear.toString()} onValueChange={(value) => setSelectedYear(Number(value))}>
+              <SelectTrigger id="year" className="border-2">
+                <SelectValue placeholder="Jahr auswählen" />
+              </SelectTrigger>
+              <SelectContent>
+                {availableYears.map((year) => (
+                  <SelectItem key={year} value={year.toString()}>
+                    <div className="flex items-center gap-2">
+                      <Calendar className="h-4 w-4" />
+                      {year}
+                    </div>
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
           <div className="space-y-2">
             <Label htmlFor="tariff-type" className="text-sm font-semibold text-foreground">
               Tarifart

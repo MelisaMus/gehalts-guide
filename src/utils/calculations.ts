@@ -99,3 +99,35 @@ export const formatCurrency = (amount: number): string => {
 export const formatPercentage = (value: number): string => {
   return `${value.toFixed(1)}%`;
 };
+
+export interface ForecastYearData {
+  year: number;
+  totalPersonnelCost: number;
+  tariffIncrease: number;
+}
+
+export const calculatePersonnelCostForecast = (
+  baseResult: CalculationResult,
+  startYear: number,
+  yearsAhead: number = 3,
+  annualTariffIncrease: number = 0.03 // 3% historical average
+): ForecastYearData[] => {
+  const forecast: ForecastYearData[] = [];
+  
+  // Start with the current year's cost
+  let currentCost = baseResult.totalPersonnelCost;
+  
+  for (let i = 1; i <= yearsAhead; i++) {
+    const year = startYear + i;
+    const increaseFactor = 1 + annualTariffIncrease;
+    currentCost = currentCost * increaseFactor;
+    
+    forecast.push({
+      year,
+      totalPersonnelCost: currentCost,
+      tariffIncrease: annualTariffIncrease * 100, // Convert to percentage
+    });
+  }
+  
+  return forecast;
+};

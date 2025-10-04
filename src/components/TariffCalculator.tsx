@@ -186,7 +186,7 @@ export const TariffCalculator = () => {
         </Button>
       </Card>
 
-      {result && <ResultsDisplay result={result} />}
+      {result && <ResultsDisplay result={result} currentYear={selectedYear} />}
     </div>
   );
 };

@@ -2,12 +2,14 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { CalculationResult, formatCurrency, formatPercentage } from "@/utils/calculations";
 import { TrendingUp, Calendar, User, Briefcase, TrendingDown, Minus } from "lucide-react";
+import { PersonnelCostForecast } from "./PersonnelCostForecast";
 
 interface ResultsDisplayProps {
   result: CalculationResult;
+  currentYear: number;
 }
 
-export const ResultsDisplay = ({ result }: ResultsDisplayProps) => {
+export const ResultsDisplay = ({ result, currentYear }: ResultsDisplayProps) => {
   return (
     <div className="space-y-4 animate-in fade-in-50 duration-500">
       <Card className="p-6 shadow-[var(--shadow-card)] border-2 bg-gradient-to-br from-card to-card/95">
@@ -134,6 +136,8 @@ export const ResultsDisplay = ({ result }: ResultsDisplayProps) => {
           </div>
         </Card>
       )}
+
+      <PersonnelCostForecast result={result} currentYear={currentYear} />
 
       <div className="text-xs text-muted-foreground bg-muted/30 p-4 rounded-lg border border-border">
         <p className="mb-2">

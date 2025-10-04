@@ -45,18 +45,31 @@ export const ResultsDisplay = ({ result, currentYear }: ResultsDisplayProps) => 
             </div>
           )}
 
-          <div className="flex justify-between items-center p-3 rounded-lg bg-secondary/10 border border-secondary/20">
-            <div className="flex items-center gap-2">
-              <User className="h-4 w-4 text-secondary" />
-              <span className="text-sm font-medium text-secondary-foreground">Arbeitgeberanteil (ca. 20,8%)</span>
+          <div className="flex justify-between items-center p-4 rounded-lg bg-gradient-to-r from-accent/20 via-accent/15 to-accent/10 border-2 border-accent/30 shadow-sm">
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded-lg bg-accent/30">
+                <User className="h-5 w-5 text-accent-foreground" />
+              </div>
+              <div className="flex flex-col">
+                <span className="text-sm font-semibold text-card-foreground">Arbeitgeberanteil</span>
+                <span className="text-xs text-muted-foreground">ca. 20,8% Sozialversicherung</span>
+              </div>
             </div>
-            <span className="text-lg font-bold text-secondary">{formatCurrency(result.employerShare)}</span>
+            <span className="text-xl font-bold text-accent-foreground">{formatCurrency(result.employerShare)}</span>
           </div>
 
           <div className="pt-4 border-t-2 border-border">
-            <div className="flex justify-between items-center p-4 rounded-lg bg-gradient-to-r from-success/10 to-success/5 border-2 border-success/20">
-              <span className="text-base font-semibold text-success-foreground">Gesamte Personalkosten (jährlich)</span>
-              <span className="text-2xl font-bold text-success">{formatCurrency(result.totalPersonnelCost)}</span>
+            <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 p-5 rounded-xl bg-gradient-to-br from-primary/25 via-primary/20 to-primary/15 border-2 border-primary/40 shadow-md">
+              <div className="flex items-center gap-3">
+                <div className="p-2.5 rounded-lg bg-primary/30">
+                  <Briefcase className="h-6 w-6 text-primary-foreground" />
+                </div>
+                <div className="flex flex-col">
+                  <span className="text-base font-bold text-card-foreground">Gesamte Personalkosten</span>
+                  <span className="text-xs text-muted-foreground">Jährliche Gesamtkosten</span>
+                </div>
+              </div>
+              <span className="text-3xl font-bold text-primary">{formatCurrency(result.totalPersonnelCost)}</span>
             </div>
           </div>
 

@@ -11,7 +11,7 @@ interface PersonnelCostForecastProps {
 }
 
 export const PersonnelCostForecast = ({ result, currentYear }: PersonnelCostForecastProps) => {
-  const [selectedYears, setSelectedYears] = useState<3 | 4 | 5>(3);
+  const [selectedYears, setSelectedYears] = useState<2 | 3 | 4>(3);
   const forecastData = calculatePersonnelCostForecast(result, currentYear, selectedYears);
   
   // Calculate total cumulative costs for the selected period (including current year)
@@ -41,6 +41,13 @@ export const PersonnelCostForecast = ({ result, currentYear }: PersonnelCostFore
         <div className="flex gap-2">
           <Button
             size="sm"
+            variant={selectedYears === 2 ? "default" : "outline"}
+            onClick={() => setSelectedYears(2)}
+          >
+            2 Jahre
+          </Button>
+          <Button
+            size="sm"
             variant={selectedYears === 3 ? "default" : "outline"}
             onClick={() => setSelectedYears(3)}
           >
@@ -52,13 +59,6 @@ export const PersonnelCostForecast = ({ result, currentYear }: PersonnelCostFore
             onClick={() => setSelectedYears(4)}
           >
             4 Jahre
-          </Button>
-          <Button
-            size="sm"
-            variant={selectedYears === 5 ? "default" : "outline"}
-            onClick={() => setSelectedYears(5)}
-          >
-            5 Jahre
           </Button>
         </div>
       </div>

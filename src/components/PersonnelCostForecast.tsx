@@ -1,6 +1,8 @@
+import { useState } from "react";
 import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { CalculationResult, formatCurrency, calculatePersonnelCostForecast, ForecastYearData } from "@/utils/calculations";
-import { TrendingUp, Calendar } from "lucide-react";
+import { TrendingUp, Calendar, Wallet } from "lucide-react";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from "recharts";
 
 interface PersonnelCostForecastProps {
@@ -9,7 +11,11 @@ interface PersonnelCostForecastProps {
 }
 
 export const PersonnelCostForecast = ({ result, currentYear }: PersonnelCostForecastProps) => {
-  const forecastData = calculatePersonnelCostForecast(result, currentYear, 3);
+  const [selectedYears, setSelectedYears] = useState<3 | 4 | 5>(3);
+  const forecastData = calculatePersonnelCostForecast(result, currentYear, selectedYears);
+  
+  // Calculate total cumulative costs for the selected period (including current year)
+  const totalCumulativeCost = result.totalPersonnelCost + forecastData.reduce((sum, data) => sum + data.totalPersonnelCost, 0);
   
   // Prepare chart data including current year
   const chartData = [
@@ -27,12 +33,49 @@ export const PersonnelCostForecast = ({ result, currentYear }: PersonnelCostFore
 
   return (
     <Card className="p-6 shadow-[var(--shadow-card)] border-2 bg-gradient-to-br from-primary/5 to-card">
-      <div className="flex items-center gap-2 mb-4">
-        <TrendingUp className="h-5 w-5 text-primary" />
-        <h3 className="text-lg font-semibold text-card-foreground">Personalkosten-Prognose (3 Jahre)</h3>
+      <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center gap-2">
+          <TrendingUp className="h-5 w-5 text-primary" />
+          <h3 className="text-lg font-semibold text-card-foreground">Personalkosten-Prognose</h3>
+        </div>
+        <div className="flex gap-2">
+          <Button
+            size="sm"
+            variant={selectedYears === 3 ? "default" : "outline"}
+            onClick={() => setSelectedYears(3)}
+          >
+            3 Jahre
+          </Button>
+          <Button
+            size="sm"
+            variant={selectedYears === 4 ? "default" : "outline"}
+            onClick={() => setSelectedYears(4)}
+          >
+            4 Jahre
+          </Button>
+          <Button
+            size="sm"
+            variant={selectedYears === 5 ? "default" : "outline"}
+            onClick={() => setSelectedYears(5)}
+          >
+            5 Jahre
+          </Button>
+        </div>
       </div>
 
       <div className="space-y-6">
+        {/* Total cumulative cost card */}
+        <div className="p-4 rounded-lg bg-gradient-to-r from-primary/20 to-primary/10 border-2 border-primary/30">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Wallet className="h-5 w-5 text-primary" />
+              <span className="text-sm font-semibold text-card-foreground">
+                Gesamtkosten ({selectedYears + 1} Jahre inkl. {currentYear})
+              </span>
+            </div>
+            <span className="text-2xl font-bold text-primary">{formatCurrency(totalCumulativeCost)}</span>
+          </div>
+        </div>
         {/* Year-by-year table */}
         <div className="space-y-3">
           <div className="flex justify-between items-center p-3 rounded-lg bg-primary/10 border border-primary/20">
@@ -100,6 +143,7 @@ export const PersonnelCostForecast = ({ result, currentYear }: PersonnelCostFore
         <div className="text-xs text-muted-foreground bg-info/10 p-3 rounded border border-info/20">
           <strong>Hinweis:</strong> Diese Prognose basiert auf einer durchschnittlichen jährlichen Tariferhöhung von 3%. 
           Die tatsächlichen Tariferhöhungen können variieren. Stufensteigerungen sind nicht berücksichtigt.
+          Die Gesamtkosten umfassen das Basisjahr ({currentYear}) plus {selectedYears} Prognosejahre.
         </div>
       </div>
     </Card>

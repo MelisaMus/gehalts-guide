@@ -17,13 +17,13 @@ export interface CalculationResult {
 }
 
 // Employer's share includes:
-// - Pension insurance (Rentenversicherung): ~9.3%
-// - Health insurance (Krankenversicherung): ~7.3%
-// - Unemployment insurance (Arbeitslosenversicherung): ~1.2%
-// - Care insurance (Pflegeversicherung): ~1.7%
-// - Accident insurance (Unfallversicherung): ~1.3%
-// Total: approximately 20.8% for TV-L
-const EMPLOYER_SHARE_RATE_TVL = 0.208;
+// - Pension insurance (Rentenversicherung)
+// - Health insurance (Krankenversicherung)
+// - Unemployment insurance (Arbeitslosenversicherung)
+// - Care insurance (Pflegeversicherung)
+// - Accident insurance (Unfallversicherung)
+// Total: 28% for TV-L
+const EMPLOYER_SHARE_RATE_TVL = 0.28;
 
 // Lohnnebenkosten (LNK) for TV-Ärzte - grade-specific rates
 const EMPLOYER_SHARE_RATE_AERZTE: Record<string, number> = {

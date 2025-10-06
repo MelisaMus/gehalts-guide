@@ -14,7 +14,8 @@ export interface DFGYearlyData {
   rates: DFGRate[];
 }
 
-const DFG_2026: DFGRate[] = [
+// DFG 2025 and 2026 rates are identical
+const DFG_RATES: DFGRate[] = [
   {
     category: "Professur",
     yearlyRate: 123600,
@@ -67,7 +68,8 @@ const DFG_2026: DFGRate[] = [
 ];
 
 export const DFG_DATA_BY_YEAR: DFGYearlyData[] = [
-  { year: 2026, rates: DFG_2026 }
+  { year: 2025, rates: DFG_RATES },
+  { year: 2026, rates: DFG_RATES }
 ];
 
 // Find matching DFG category based on tariff type and grade

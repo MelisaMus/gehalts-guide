@@ -21,6 +21,24 @@ export const TariffCalculator = () => {
 
   const availableYears = getAvailableYears();
   const tariffData = getTariffData(tariffType, selectedYear);
+  
+  // Get available stufen for selected grade (filter out 0 values)
+  const getAvailableStufen = (): number[] => {
+    if (!selectedGrade) return [1, 2, 3, 4, 5, 6];
+    
+    const gradeEntry = tariffData.find(entry => entry.grade === selectedGrade);
+    if (!gradeEntry) return [1, 2, 3, 4, 5, 6];
+    
+    const stufen: number[] = [];
+    if (gradeEntry.stufe1 > 0) stufen.push(1);
+    if (gradeEntry.stufe2 > 0) stufen.push(2);
+    if (gradeEntry.stufe3 > 0) stufen.push(3);
+    if (gradeEntry.stufe4 > 0) stufen.push(4);
+    if (gradeEntry.stufe5 > 0) stufen.push(5);
+    if (gradeEntry.stufe6 > 0) stufen.push(6);
+    
+    return stufen.length > 0 ? stufen : [1, 2, 3, 4, 5, 6];
+  };
 
   const handleCalculate = () => {
     if (!selectedGrade) {
@@ -61,6 +79,14 @@ export const TariffCalculator = () => {
   const handleTariffTypeChange = (value: TariffType) => {
     setTariffType(value);
     setSelectedGrade("");
+    setSelectedStufe(1);
+    setResult(null);
+  };
+
+  const handleGradeChange = (value: string) => {
+    setSelectedGrade(value);
+    // Reset stufe to 1 when changing grade
+    setSelectedStufe(1);
     setResult(null);
   };
 
@@ -118,7 +144,7 @@ export const TariffCalculator = () => {
             <Label htmlFor="grade" className="text-sm font-semibold text-foreground">
               Entgeltgruppe
             </Label>
-            <Select value={selectedGrade} onValueChange={setSelectedGrade}>
+            <Select value={selectedGrade} onValueChange={handleGradeChange}>
               <SelectTrigger id="grade" className="border-2">
                 <SelectValue placeholder="Entgeltgruppe auswählen" />
               </SelectTrigger>
@@ -141,7 +167,7 @@ export const TariffCalculator = () => {
                 <SelectValue placeholder="Stufe auswählen" />
               </SelectTrigger>
               <SelectContent>
-                {[1, 2, 3, 4, 5, 6].map((stufe) => (
+                {getAvailableStufen().map((stufe) => (
                   <SelectItem key={stufe} value={stufe.toString()}>
                     Stufe {stufe}
                   </SelectItem>

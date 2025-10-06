@@ -39,12 +39,14 @@ const TVL_2025: TariffEntry[] = [
   { grade: "E15", label: "E 15", stufe1: 5819, stufe2: 6292, stufe3: 6686, stufe4: 7173, stufe5: 7544, stufe6: 7939, jahressonderzahlung: 95 },
 ];
 
-// TV-Ärzte 2025 Tariff Data (University Clinics)
+// TV-Ärzte 2025 Tariff Data (University Clinics) - Updated from oeffentlicher-dienst.info
+// Source: https://oeffentlicher-dienst.info/c/t/rechner/aerzte/uniklinik?id=tv-aerzte-2025&matrix=12
+// Annual values converted to monthly (divided by 12)
 const TV_AERZTE_2025: TariffEntry[] = [
-  { grade: "AE1", label: "Ä 1 (Assistenzarzt)", stufe1: 5300, stufe2: 5610, stufe3: 5843, stufe4: 6208, stufe5: 6619, stufe6: 6985 },
-  { grade: "AE2", label: "Ä 2 (Facharzt)", stufe1: 6985, stufe2: 7427, stufe3: 7752, stufe4: 8236, stufe5: 8773, stufe6: 9256 },
-  { grade: "AE3", label: "Ä 3 (Oberarzt)", stufe1: 8352, stufe2: 8876, stufe3: 9265, stufe4: 9845, stufe5: 10488, stufe6: 11066 },
-  { grade: "AE4", label: "Ä 4 (Leitender Oberarzt)", stufe1: 10070, stufe2: 10705, stufe3: 11176, stufe4: 11877, stufe5: 12654, stufe6: 13349 },
+  { grade: "AE1", label: "Ä 1 (Arzt)", stufe1: 5626.91, stufe2: 5945.86, stufe3: 6173.67, stufe4: 6568.57, stufe5: 7039.34, stufe6: 7222.97 },
+  { grade: "AE2", label: "Ä 2 (Facharzt)", stufe1: 7426.63, stufe2: 8049.32, stufe3: 8596.06, stufe4: 8903.30, stufe5: 9070.79, stufe6: 9302.27 },
+  { grade: "AE3", label: "Ä 3 (Oberarzt)", stufe1: 9302.27, stufe2: 9849.02, stufe3: 10631.15, stufe4: 0, stufe5: 0, stufe6: 0 },
+  { grade: "AE4", label: "Ä 4 (Stv. leitender Arzt)", stufe1: 10942.53, stufe2: 11724.64, stufe3: 12347.33, stufe4: 0, stufe5: 0, stufe6: 0 },
 ];
 
 // TV-L 2026 Tariff Data (Projected with ~3% increase)
@@ -69,10 +71,10 @@ const TVL_2026: TariffEntry[] = [
 
 // TV-Ärzte 2026 Tariff Data (Projected with ~3% increase)
 const TV_AERZTE_2026: TariffEntry[] = [
-  { grade: "AE1", label: "Ä 1 (Assistenzarzt)", stufe1: 5459, stufe2: 5778, stufe3: 6018, stufe4: 6394, stufe5: 6818, stufe6: 7194 },
-  { grade: "AE2", label: "Ä 2 (Facharzt)", stufe1: 7194, stufe2: 7650, stufe3: 7985, stufe4: 8483, stufe5: 9036, stufe6: 9534 },
-  { grade: "AE3", label: "Ä 3 (Oberarzt)", stufe1: 8603, stufe2: 9142, stufe3: 9543, stufe4: 10140, stufe5: 10803, stufe6: 11398 },
-  { grade: "AE4", label: "Ä 4 (Leitender Oberarzt)", stufe1: 10372, stufe2: 11026, stufe3: 11511, stufe4: 12233, stufe5: 13034, stufe6: 13749 },
+  { grade: "AE1", label: "Ä 1 (Arzt)", stufe1: 5795.72, stufe2: 6124.23, stufe3: 6358.88, stufe4: 6765.63, stufe5: 7250.52, stufe6: 7439.66 },
+  { grade: "AE2", label: "Ä 2 (Facharzt)", stufe1: 7649.43, stufe2: 8290.80, stufe3: 8853.94, stufe4: 9170.40, stufe5: 9342.91, stufe6: 9581.34 },
+  { grade: "AE3", label: "Ä 3 (Oberarzt)", stufe1: 9581.34, stufe2: 10144.49, stufe3: 10950.08, stufe4: 0, stufe5: 0, stufe6: 0 },
+  { grade: "AE4", label: "Ä 4 (Stv. leitender Arzt)", stufe1: 11270.81, stufe2: 12076.38, stufe3: 12717.75, stufe4: 0, stufe5: 0, stufe6: 0 },
 ];
 
 // All tariff data organized by year

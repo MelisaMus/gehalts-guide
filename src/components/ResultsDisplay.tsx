@@ -52,7 +52,7 @@ export const ResultsDisplay = ({ result, currentYear }: ResultsDisplayProps) => 
               </div>
               <div className="flex flex-col">
                 <span className="text-sm font-semibold text-card-foreground">Arbeitgeberanteil</span>
-                <span className="text-xs text-muted-foreground">ca. 20,8% Sozialversicherung</span>
+                <span className="text-xs text-muted-foreground">ca. {formatPercentage(result.employerShareRate * 100)} Sozialversicherung</span>
               </div>
             </div>
             <span className="text-xl font-bold text-accent-foreground">{formatCurrency(result.employerShare)}</span>
@@ -154,18 +154,27 @@ export const ResultsDisplay = ({ result, currentYear }: ResultsDisplayProps) => 
 
       <div className="text-xs text-muted-foreground bg-muted/30 p-4 rounded-lg border border-border">
         <p className="mb-2">
-          <strong>Hinweis:</strong> Der Arbeitgeberanteil umfasst geschätzte Sozialversicherungsbeiträge:
+          <strong>Hinweis:</strong> Der Arbeitgeberanteil ({formatPercentage(result.employerShareRate * 100)}) {result.employerShareRate === 0.208 ? 'umfasst geschätzte Sozialversicherungsbeiträge' : 'umfasst Lohnnebenkosten (LNK) für TV-Ärzte'}:
         </p>
-        <ul className="list-disc list-inside space-y-1 ml-2">
-          <li>Rentenversicherung: ca. 9,3%</li>
-          <li>Krankenversicherung: ca. 7,3%</li>
-          <li>Arbeitslosenversicherung: ca. 1,2%</li>
-          <li>Pflegeversicherung: ca. 1,7%</li>
-          <li>Unfallversicherung: ca. 1,3%</li>
-        </ul>
-        <p className="mt-2 text-xs">
-          Gesamt: ca. 20,8%. Die tatsächlichen Beiträge können je nach individueller Situation variieren.
-        </p>
+        {result.employerShareRate === 0.208 ? (
+          <>
+            <ul className="list-disc list-inside space-y-1 ml-2">
+              <li>Rentenversicherung: ca. 9,3%</li>
+              <li>Krankenversicherung: ca. 7,3%</li>
+              <li>Arbeitslosenversicherung: ca. 1,2%</li>
+              <li>Pflegeversicherung: ca. 1,7%</li>
+              <li>Unfallversicherung: ca. 1,3%</li>
+            </ul>
+            <p className="mt-2 text-xs">
+              Gesamt: ca. 20,8%. Die tatsächlichen Beiträge können je nach individueller Situation variieren.
+            </p>
+          </>
+        ) : (
+          <p className="mt-2 text-xs">
+            Die Lohnnebenkosten sind im Bereich TV-Ärzte nach Entgeltgruppe gestaffelt (Ä1: 26%, Ä2: 24%, Ä3: 22%, Ä4: 21%). 
+            Die tatsächlichen Kosten können je nach individueller Situation variieren.
+          </p>
+        )}
       </div>
     </div>
   );

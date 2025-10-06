@@ -7,6 +7,7 @@ export interface CalculationResult {
   jahressonderzahlung: number;
   totalGrossWithBonus: number;
   employerShare: number;
+  employerShareRate: number;
   totalPersonnelCost: number;
   ftePercentage: number;
   dfgRate?: DFGRate;
@@ -21,8 +22,24 @@ export interface CalculationResult {
 // - Unemployment insurance (Arbeitslosenversicherung): ~1.2%
 // - Care insurance (Pflegeversicherung): ~1.7%
 // - Accident insurance (Unfallversicherung): ~1.3%
-// Total: approximately 20.8%
-const EMPLOYER_SHARE_RATE = 0.208;
+// Total: approximately 20.8% for TV-L
+const EMPLOYER_SHARE_RATE_TVL = 0.208;
+
+// Lohnnebenkosten (LNK) for TV-Ärzte - grade-specific rates
+const EMPLOYER_SHARE_RATE_AERZTE: Record<string, number> = {
+  "AE1": 0.26, // Ä1: 26%
+  "AE2": 0.24, // Ä2: 24%
+  "AE3": 0.22, // Ä3: 22%
+  "AE4": 0.21, // Ä4: 21%
+};
+
+// Helper function to get employer share rate
+const getEmployerShareRate = (tariffType: TariffType, grade: string): number => {
+  if (tariffType === "AERZTE") {
+    return EMPLOYER_SHARE_RATE_AERZTE[grade] || EMPLOYER_SHARE_RATE_TVL;
+  }
+  return EMPLOYER_SHARE_RATE_TVL;
+};
 
 export const calculatePersonnelCosts = (
   tariffType: TariffType,
@@ -54,8 +71,11 @@ export const calculatePersonnelCosts = (
   // Total gross including Jahressonderzahlung
   const totalGrossWithBonus = yearlyGross + jahressonderzahlung;
 
+  // Get employer share rate based on tariff type and grade
+  const employerShareRate = getEmployerShareRate(tariffType, grade);
+
   // Calculate employer's share (social security contributions) on total gross
-  const employerShare = totalGrossWithBonus * EMPLOYER_SHARE_RATE;
+  const employerShare = totalGrossWithBonus * employerShareRate;
 
   // Total personnel cost
   const totalPersonnelCost = totalGrossWithBonus + employerShare;
@@ -78,6 +98,7 @@ export const calculatePersonnelCosts = (
     jahressonderzahlung,
     totalGrossWithBonus,
     employerShare,
+    employerShareRate,
     totalPersonnelCost,
     ftePercentage,
     dfgRate,

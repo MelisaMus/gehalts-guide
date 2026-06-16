@@ -51,25 +51,26 @@ const TV_AERZTE_2025: TariffEntry[] = [
   { grade: "AE4", label: "Ä 4 (Stv. leitender Arzt)", stufe1: 10942.53, stufe2: 11724.64, stufe3: 12347.33, stufe4: 0, stufe5: 0, stufe6: 0 },
 ];
 
-// TV-L 2026 Tariff Data (Projected with ~3% increase from 2025 official data)
+// TV-L 2026 Tariff Data (West) - Official values valid 01.04.2026 - 28.02.2027
+// Source: https://oeffentlicher-dienst.info/c/t/rechner/tv-l/tr/2025?id=tv-l-2026&matrix=1
 // Jahressonderzahlung frozen at 2018 levels per Tarifrunde 2019
 const TVL_2026: TariffEntry[] = [
-  { grade: "E1", label: "E 1", stufe1: 0, stufe2: 2507.52, stufe3: 2539.01, stufe4: 2576.83, stufe5: 2614.67, stufe6: 2709.21, jahressonderzahlung: 95 },
-  { grade: "E2", label: "E 2", stufe1: 2722.13, stufe2: 2938.84, stufe3: 3005.33, stufe4: 3071.83, stufe5: 3224.76, stufe6: 3384.38, jahressonderzahlung: 95 },
-  { grade: "E3", label: "E 3", stufe1: 2900.04, stufe2: 3131.68, stufe3: 3198.18, stufe4: 3304.57, stufe5: 3391.02, stufe6: 3464.17, jahressonderzahlung: 95 },
-  { grade: "E4", label: "E 4", stufe1: 2934.71, stufe2: 3171.60, stufe3: 3337.83, stufe4: 3430.92, stufe5: 3524.03, stufe6: 3583.85, jahressonderzahlung: 95 },
-  { grade: "E5", label: "E 5", stufe1: 3063.19, stufe2: 3297.93, stufe3: 3430.92, stufe4: 3557.27, stufe5: 3658.91, stufe6: 3727.49, jahressonderzahlung: 95 },
-  { grade: "E6", label: "E 6", stufe1: 3179.17, stufe2: 3417.62, stufe3: 3550.62, stufe4: 3686.36, stufe5: 3775.48, stufe6: 3871.48, jahressonderzahlung: 95 },
-  { grade: "E7", label: "E 7", stufe1: 3229.90, stufe2: 3470.81, stufe3: 3652.06, stufe4: 3789.20, stufe5: 3898.93, stufe6: 3994.92, jahressonderzahlung: 95 },
-  { grade: "E8", label: "E 8", stufe1: 3419.11, stufe2: 3665.79, stufe3: 3802.90, stufe4: 3933.22, stufe5: 4077.22, stufe6: 4166.36, jahressonderzahlung: 95 },
-  { grade: "E9a", label: "E 9a", stufe1: 3625.70, stufe2: 3878.34, stufe3: 3933.22, stufe4: 4042.93, stufe5: 4497.72, stufe6: 4624.74, jahressonderzahlung: 80 },
-  { grade: "E9b", label: "E 9b", stufe1: 3625.70, stufe2: 3878.34, stufe3: 4042.93, stufe4: 4497.72, stufe5: 4884.59, stufe6: 5024.63, jahressonderzahlung: 80 },
-  { grade: "E10", label: "E 10", stufe1: 4046.27, stufe2: 4308.31, stufe3: 4608.35, stufe4: 4914.43, stufe5: 5496.80, stufe6: 5655.18, jahressonderzahlung: 80 },
-  { grade: "E11", label: "E 11", stufe1: 4186.48, stufe2: 4453.50, stufe3: 4757.67, stufe4: 5220.54, stufe5: 5892.47, stufe6: 6062.72, jahressonderzahlung: 80 },
-  { grade: "E12", label: "E 12", stufe1: 4319.28, stufe2: 4608.35, stufe3: 5220.54, stufe4: 5758.08, stufe5: 6452.38, stufe6: 6639.43, jahressonderzahlung: 50 },
-  { grade: "E13", label: "E 13", stufe1: 4768.63, stufe2: 5116.02, stufe3: 5377.33, stufe4: 5884.99, stufe5: 6586.76, stufe6: 6777.85, jahressonderzahlung: 50 },
-  { grade: "E14", label: "E 14", stufe1: 5153.60, stufe2: 5526.63, stufe3: 5832.74, stufe4: 6295.61, stufe5: 7004.83, stufe6: 7208.48, jahressonderzahlung: 35 },
-  { grade: "E15", label: "E 15", stufe1: 5669.39, stufe2: 6079.10, stufe3: 6295.61, stufe4: 7064.61, stufe5: 7646.92, stufe6: 7869.80, jahressonderzahlung: 35 },
+  { grade: "E1", label: "E 1", stufe1: 0, stufe2: 2534.49, stufe3: 2565.06, stufe4: 2601.78, stufe5: 2638.51, stufe6: 2730.30, jahressonderzahlung: 95 },
+  { grade: "E2", label: "E 2", stufe1: 2742.84, stufe2: 2953.24, stufe3: 3017.80, stufe4: 3082.36, stufe5: 3230.84, stufe6: 3385.81, jahressonderzahlung: 95 },
+  { grade: "E3", label: "E 3", stufe1: 2915.57, stufe2: 3140.47, stufe3: 3205.03, stufe4: 3308.32, stufe5: 3392.25, stufe6: 3463.27, jahressonderzahlung: 95 },
+  { grade: "E4", label: "E 4", stufe1: 2949.24, stufe2: 3179.22, stufe3: 3340.61, stufe4: 3430.99, stufe5: 3521.39, stufe6: 3579.47, jahressonderzahlung: 95 },
+  { grade: "E5", label: "E 5", stufe1: 3073.97, stufe2: 3301.87, stufe3: 3430.99, stufe4: 3553.66, stufe5: 3652.34, stufe6: 3720.25, jahressonderzahlung: 95 },
+  { grade: "E6", label: "E 6", stufe1: 3186.57, stufe2: 3418.08, stufe3: 3547.20, stufe4: 3679.20, stufe5: 3768.15, stufe6: 3863.96, jahressonderzahlung: 95 },
+  { grade: "E7", label: "E 7", stufe1: 3235.83, stufe2: 3469.72, stufe3: 3645.69, stufe4: 3781.85, stufe5: 3891.36, stufe6: 3987.16, jahressonderzahlung: 95 },
+  { grade: "E8", label: "E 8", stufe1: 3419.52, stufe2: 3659.02, stufe3: 3795.52, stufe4: 3925.58, stufe5: 4069.31, stufe6: 4158.27, jahressonderzahlung: 95 },
+  { grade: "E9a", label: "E 9a", stufe1: 3620.10, stufe2: 3870.81, stufe3: 3925.58, stufe4: 4035.07, stufe5: 4488.99, stufe6: 4615.76, jahressonderzahlung: 80 },
+  { grade: "E9b", label: "E 9b", stufe1: 3620.10, stufe2: 3870.81, stufe3: 4035.07, stufe4: 4488.99, stufe5: 4875.10, stufe6: 5014.87, jahressonderzahlung: 80 },
+  { grade: "E10", label: "E 10", stufe1: 4038.42, stufe2: 4299.95, stufe3: 4599.41, stufe4: 4904.89, stufe5: 5486.13, stufe6: 5644.20, jahressonderzahlung: 80 },
+  { grade: "E11", label: "E 11", stufe1: 4178.35, stufe2: 4444.86, stufe3: 4748.43, stufe4: 5210.41, stufe5: 5881.02, stufe6: 6050.95, jahressonderzahlung: 80 },
+  { grade: "E12", label: "E 12", stufe1: 4310.90, stufe2: 4599.41, stufe3: 5210.41, stufe4: 5746.90, stufe5: 6439.85, stufe6: 6626.54, jahressonderzahlung: 50 },
+  { grade: "E13", label: "E 13", stufe1: 4759.37, stufe2: 5106.09, stufe3: 5366.89, stufe4: 5873.56, stufe5: 6573.97, stufe6: 6764.69, jahressonderzahlung: 50 },
+  { grade: "E14", label: "E 14", stufe1: 5143.59, stufe2: 5515.90, stufe3: 5821.41, stufe4: 6283.38, stufe5: 6991.23, stufe6: 7194.48, jahressonderzahlung: 35 },
+  { grade: "E15", label: "E 15", stufe1: 5658.38, stufe2: 6067.30, stufe3: 6283.38, stufe4: 7050.89, stufe5: 7632.07, stufe6: 7854.52, jahressonderzahlung: 35 },
 ];
 
 // TV-Ärzte 2026 Tariff Data (Projected with ~3% increase)

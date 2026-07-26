@@ -99,7 +99,7 @@ export const TariffCalculator = () => {
           </div>
           <div>
             <h2 className="text-2xl font-bold text-foreground">Personalkostenrechner</h2>
-            <p className="text-sm text-muted-foreground">Berechnung nach deutschen Tarifen 2025</p>
+            <p className="text-sm text-muted-foreground">Berechnung nach deutschen Tarifen 2026</p>
           </div>
         </div>
 

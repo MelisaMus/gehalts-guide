@@ -6,13 +6,13 @@ const Index = () => {
     <div className="min-h-screen bg-background">
       <header className="border-b border-border bg-card shadow-sm">
         <div className="container mx-auto px-4 py-6">
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-gradient-to-br from-primary to-primary/80">
+          <div className="flex items-start gap-3 sm:items-center">
+            <div className="p-2 rounded-lg bg-gradient-to-br from-primary to-primary/80 shrink-0">
               <FileText className="h-8 w-8 text-primary-foreground" />
             </div>
-            <div>
-              <h1 className="text-3xl font-bold text-foreground">Digitaler Personalkostenrechner</h1>
-              <p className="text-sm text-muted-foreground">Tarife 2026 für TV-L und TV-Ärzte</p>
+            <div className="min-w-0">
+              <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-foreground break-words">Digitaler Personalkostenrechner</h1>
+              <p className="text-sm text-muted-foreground break-words">Tarife 2026 für TV-L und TV-Ärzte</p>
             </div>
           </div>
         </div>

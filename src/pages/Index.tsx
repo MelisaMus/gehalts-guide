@@ -11,7 +11,7 @@ const Index = () => {
               <FileText className="h-8 w-8 text-primary-foreground" />
             </div>
             <div className="min-w-0">
-              <h1 className="text-2xl sm:text-3xl font-bold text-foreground break-words text-balance">Digitaler Personalkostenrechner</h1>
+              <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-foreground break-words">Digitaler Personalkostenrechner</h1>
               <p className="text-sm text-muted-foreground break-words">Tarife 2026 für TV-L und TV-Ärzte</p>
             </div>
           </div>

@@ -93,13 +93,13 @@ export const TariffCalculator = () => {
   return (
     <div className="max-w-5xl mx-auto space-y-6">
       <Card className="p-6 shadow-[var(--shadow-elevated)] border-2">
-        <div className="flex items-center gap-3 mb-6">
-          <div className="p-3 rounded-lg bg-gradient-to-br from-primary to-primary/80">
+        <div className="flex items-start gap-3 sm:items-center mb-6">
+          <div className="p-3 rounded-lg bg-gradient-to-br from-primary to-primary/80 shrink-0">
             <Calculator className="h-6 w-6 text-primary-foreground" />
           </div>
-          <div>
-            <h2 className="text-2xl font-bold text-foreground">Personalkostenrechner</h2>
-            <p className="text-sm text-muted-foreground">Berechnung nach deutschen Tarifen 2026</p>
+          <div className="min-w-0">
+            <h2 className="text-xl sm:text-2xl font-bold text-foreground break-words text-balance">Personalkostenrechner</h2>
+            <p className="text-sm text-muted-foreground break-words">Berechnung nach deutschen Tarifen 2026</p>
           </div>
         </div>
 

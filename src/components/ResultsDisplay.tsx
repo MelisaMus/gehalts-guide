@@ -39,7 +39,7 @@ export const ResultsDisplay = ({ result, currentYear }: ResultsDisplayProps) => 
             <div className="flex justify-between items-center p-3 rounded-lg bg-accent/10 border border-accent/20">
               <div className="flex items-center gap-2">
                 <TrendingUp className="h-4 w-4 text-accent" />
-                <span className="text-sm font-medium text-accent-foreground">Jahressonderzahlung</span>
+                <span className="text-sm font-medium text-foreground">Jahressonderzahlung</span>
               </div>
               <span className="text-lg font-bold text-accent">{formatCurrency(result.jahressonderzahlung)}</span>
             </div>

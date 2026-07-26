@@ -98,7 +98,7 @@ export const TariffCalculator = () => {
             <Calculator className="h-6 w-6 text-primary-foreground" />
           </div>
           <div className="min-w-0">
-            <h2 className="text-xl sm:text-2xl font-bold text-foreground break-words text-balance">Personalkostenrechner</h2>
+            <h2 className="text-lg sm:text-xl lg:text-2xl font-bold text-foreground break-words">Personalkostenrechner</h2>
             <p className="text-sm text-muted-foreground break-words">Berechnung nach deutschen Tarifen 2026</p>
           </div>
         </div>

@@ -12,7 +12,7 @@ const Index = () => {
             </div>
             <div>
               <h1 className="text-3xl font-bold text-foreground">Digitaler Personalkostenrechner</h1>
-              <p className="text-sm text-muted-foreground">Tarife 2025 für TV-L und TV-Ärzte</p>
+              <p className="text-sm text-muted-foreground">Tarife 2026 für TV-L und TV-Ärzte</p>
             </div>
           </div>
         </div>

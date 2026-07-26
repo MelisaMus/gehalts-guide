@@ -42,7 +42,7 @@ const Index = () => {
         <footer className="mt-12 pt-8 border-t border-border">
           <div className="text-center text-sm text-muted-foreground">
             <p className="mb-2">
-              Tarifdaten basieren auf den offiziellen Tarifverträgen TV-L und TV-Ärzte für das Jahr 2025.
+              Tarifdaten basieren auf den offiziellen Tarifverträgen TV-L und TV-Ärzte für das Jahr 2026.
             </p>
             <p className="text-xs">
               Die Berechnungen dienen als Orientierung. Für verbindliche Auskünfte wenden Sie sich bitte an Ihre Personalabteilung.

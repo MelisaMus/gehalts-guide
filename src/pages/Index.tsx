@@ -44,8 +44,13 @@ const Index = () => {
             <p className="mb-2">
               Tarifdaten basieren auf den offiziellen Tarifverträgen TV-L und TV-Ärzte für das Jahr 2026.
             </p>
-            <p className="text-xs">
+            <p className="text-xs mb-3">
               Die Berechnungen dienen als Orientierung. Für verbindliche Auskünfte wenden Sie sich bitte an Ihre Personalabteilung.
+            </p>
+            <p className="text-xs">
+              <a href="/legal" className="text-primary hover:underline">
+                Impressum & Datenschutz
+              </a>
             </p>
           </div>
         </footer>

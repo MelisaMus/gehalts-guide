@@ -1,0 +1,181 @@
+import jsPDF from "jspdf";
+import autoTable from "jspdf-autotable";
+import { CalculationResult, formatCurrency, formatPercentage } from "./calculations";
+import { getTariffEntry, TariffType } from "@/data/tariffData";
+
+interface ExportContext {
+  result: CalculationResult;
+  tariffType: TariffType;
+  year: number;
+  grade: string;
+  gradeLabel: string;
+  stufe: number;
+}
+
+const lastY = (doc: jsPDF): number =>
+  (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY;
+
+export const exportResultsToPdf = ({
+  result,
+  tariffType,
+  year,
+  grade,
+  gradeLabel,
+  stufe,
+}: ExportContext) => {
+  const doc = new jsPDF({ unit: "pt", format: "a4" });
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const marginX = 40;
+  const tariffName = tariffType === "TVL" ? "TV-L" : "TV-Aerzte";
+  const entry = getTariffEntry(tariffType, year, grade);
+
+  doc.setFontSize(18);
+  doc.setFont("helvetica", "bold");
+  doc.text("Personalkosten-Berechnung", marginX, 50);
+  doc.setFontSize(11);
+  doc.setFont("helvetica", "normal");
+  doc.setTextColor(90);
+  doc.text(
+    `${tariffName} ${year} - ${gradeLabel} - Stufe ${stufe} - ${result.ftePercentage}% VZAE`,
+    marginX,
+    68,
+  );
+  doc.text(`Erstellt am ${new Date().toLocaleDateString("de-DE")}`, marginX, 82);
+  doc.setTextColor(0);
+
+  autoTable(doc, {
+    startY: 100,
+    head: [["Eingabewert", "Wert"]],
+    body: [
+      ["Tarif", `${tariffName} ${year}`],
+      ["Entgeltgruppe", gradeLabel],
+      ["Stufe", String(stufe)],
+      ["Vollzeitaequivalent (VZAE)", `${result.ftePercentage}%`],
+      ["Tabellenentgelt (Monat, Vollzeit)", formatCurrency(result.baseMonthlyGross)],
+      ...(result.jahressonderzahlungRate !== undefined
+        ? [["JSZ-Prozentsatz (Par. 20 TV-L)", formatPercentage(result.jahressonderzahlungRate)]]
+        : []),
+      ["Arbeitgeberanteil-Satz", formatPercentage(result.employerShareRate * 100)],
+    ],
+    theme: "grid",
+    headStyles: { fillColor: [37, 99, 235] },
+    styles: { fontSize: 10 },
+  });
+
+  let step = 1;
+  const steps: string[][] = [
+    [`${step++}.`, "Tabellenentgelt (Monat, Vollzeit)", formatCurrency(result.baseMonthlyGross)],
+    [
+      `${step++}.`,
+      `FTE-Faktor x ${(result.ftePercentage / 100).toFixed(2)} = Monatsentgelt`,
+      formatCurrency(result.monthlyGross),
+    ],
+    [`${step++}.`, "Jahresbrutto (x 12 Monate)", formatCurrency(result.yearlyGross)],
+  ];
+  if (result.jahressonderzahlung > 0 && result.jahressonderzahlungRate !== undefined) {
+    steps.push([
+      `${step++}.`,
+      `Jahressonderzahlung (${formatPercentage(result.jahressonderzahlungRate)} x Monatsentgelt)`,
+      `+ ${formatCurrency(result.jahressonderzahlung)}`,
+    ]);
+  }
+  steps.push([
+    `${step++}.`,
+    "Bruttosumme (Jahr inkl. JSZ)",
+    formatCurrency(result.totalGrossWithBonus),
+  ]);
+  steps.push([
+    `${step++}.`,
+    `Arbeitgeberanteil (${formatPercentage(result.employerShareRate * 100)} x Bruttosumme)`,
+    `+ ${formatCurrency(result.employerShare)}`,
+  ]);
+  steps.push(["=", "Gesamte Personalkosten (jaehrlich)", formatCurrency(result.totalPersonnelCost)]);
+
+  autoTable(doc, {
+    startY: lastY(doc) + 20,
+    head: [["#", "Rechenschritt", "Betrag"]],
+    body: steps,
+    theme: "grid",
+    headStyles: { fillColor: [37, 99, 235] },
+    columnStyles: { 0: { cellWidth: 30 }, 2: { halign: "right" } },
+    styles: { fontSize: 10 },
+    didParseCell: (data) => {
+      if (data.row.index === steps.length - 1 && data.section === "body") {
+        data.cell.styles.fontStyle = "bold";
+        data.cell.styles.fillColor = [219, 234, 254];
+      }
+    },
+  });
+
+  if (entry) {
+    autoTable(doc, {
+      startY: lastY(doc) + 20,
+      head: [[`Tabellenwerte ${gradeLabel} - ${tariffName} ${year} (Monatsentgelt in EUR)`, ""]],
+      body: [
+        ["Stufe 1", entry.stufe1 ? formatCurrency(entry.stufe1) : "-"],
+        ["Stufe 2", entry.stufe2 ? formatCurrency(entry.stufe2) : "-"],
+        ["Stufe 3", entry.stufe3 ? formatCurrency(entry.stufe3) : "-"],
+        ["Stufe 4", entry.stufe4 ? formatCurrency(entry.stufe4) : "-"],
+        ["Stufe 5", entry.stufe5 ? formatCurrency(entry.stufe5) : "-"],
+        ["Stufe 6", entry.stufe6 ? formatCurrency(entry.stufe6) : "-"],
+      ],
+      theme: "striped",
+      headStyles: { fillColor: [37, 99, 235] },
+      columnStyles: { 1: { halign: "right" } },
+      styles: { fontSize: 10 },
+      didParseCell: (data) => {
+        if (data.section === "body" && data.row.index === stufe - 1) {
+          data.cell.styles.fontStyle = "bold";
+          data.cell.styles.fillColor = [219, 234, 254];
+        }
+      },
+    });
+  }
+
+  if (tariffType === "TVL") {
+    autoTable(doc, {
+      startY: lastY(doc) + 20,
+      head: [["Entgeltgruppe", "JSZ-Prozentsatz (Tabelle 2021, Par. 20 TV-L eingefroren)"]],
+      body: [
+        ["E 1 - E 4", "87,43 %"],
+        ["E 5 - E 8", "88,14 %"],
+        ["E 9a - E 11", "74,35 %"],
+        ["E 12 - E 13", "46,47 %"],
+        ["E 14 - E 15", "32,53 %"],
+      ],
+      theme: "grid",
+      headStyles: { fillColor: [37, 99, 235] },
+      styles: { fontSize: 10 },
+    });
+  }
+
+  const sourcesY = lastY(doc) + 24;
+  doc.setFontSize(11);
+  doc.setFont("helvetica", "bold");
+  doc.text("Quellen", marginX, sourcesY);
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(9);
+  const sources = [
+    tariffType === "TVL"
+      ? `TV-L Tabellenentgelte ${year}: https://oeffentlicher-dienst.info/c/t/rechner/tv-l/tr/${year}`
+      : `TV-Aerzte Tabellenentgelte ${year}: https://oeffentlicher-dienst.info/c/t/rechner/tv-aerzte-tdl`,
+    tariffType === "TVL"
+      ? "TV-L Jahressonderzahlung (Par. 20 TV-L, seit 2019 auf Stand 2018 eingefroren): https://oeffentlicher-dienst.info/tv-l/allg/jsz.html"
+      : "TV-Aerzte: keine Jahressonderzahlung nach TV-L Par. 20; Lohnnebenkosten gestaffelt Ae1-Ae4 (26/24/22/21 %).",
+    "Arbeitgeberanteil TV-L: pauschal 28 % Sozialversicherung (Renten-, Kranken-, Arbeitslosen-, Pflege-, Unfallversicherung).",
+    "Hinweis: Berechnung ohne Gewaehr. Individuelle Beitraege (z.B. VBL, KV-Zusatzbeitrag) koennen abweichen.",
+  ];
+  let y = sourcesY + 14;
+  sources.forEach((line) => {
+    const wrapped = doc.splitTextToSize(`- ${line}`, pageWidth - 2 * marginX);
+    if (y + wrapped.length * 11 > doc.internal.pageSize.getHeight() - 40) {
+      doc.addPage();
+      y = 50;
+    }
+    doc.text(wrapped, marginX, y);
+    y += wrapped.length * 11 + 4;
+  });
+
+  const filename = `Personalkosten_${tariffName}_${year}_${grade}_S${stufe}_${result.ftePercentage}pct.pdf`;
+  doc.save(filename);
+};

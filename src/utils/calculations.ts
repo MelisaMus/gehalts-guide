@@ -10,6 +10,7 @@ export interface CalculationResult {
   employerShareRate: number;
   totalPersonnelCost: number;
   ftePercentage: number;
+  jahressonderzahlungRate?: number;
   dfgRate?: DFGRate;
   dfgYearlyRate?: number;
   dfgDifference?: number;
@@ -96,6 +97,7 @@ export const calculatePersonnelCosts = (
     monthlyGross,
     yearlyGross,
     jahressonderzahlung,
+    jahressonderzahlungRate: tariffEntry.jahressonderzahlung,
     totalGrossWithBonus,
     employerShare,
     employerShareRate,

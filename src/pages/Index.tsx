@@ -1,4 +1,6 @@
 import { TariffCalculator } from "@/components/TariffCalculator";
+import { ScenarioView } from "@/components/ScenarioView";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { FileText, BookOpen } from "lucide-react";
 
 const Index = () => {
@@ -37,7 +39,18 @@ const Index = () => {
           </div>
         </div>
 
-        <TariffCalculator />
+        <Tabs defaultValue="single" className="w-full">
+          <TabsList className="mb-6">
+            <TabsTrigger value="single">Einzelberechnung</TabsTrigger>
+            <TabsTrigger value="scenario">Szenario (mehrere Personen)</TabsTrigger>
+          </TabsList>
+          <TabsContent value="single">
+            <TariffCalculator />
+          </TabsContent>
+          <TabsContent value="scenario">
+            <ScenarioView />
+          </TabsContent>
+        </Tabs>
 
         <footer className="mt-12 pt-8 border-t border-border">
           <div className="text-center text-sm text-muted-foreground">

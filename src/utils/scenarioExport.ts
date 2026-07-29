@@ -260,14 +260,35 @@ export const exportScenarioToPdf = (people: ScenarioPersonExport[]) => {
   const sourcesY = lastY(doc) + 24;
   doc.setFontSize(11);
   doc.setFont("helvetica", "bold");
-  doc.text("Quellen & Hinweise", marginX, sourcesY);
+  doc.text("Quellen, Versionen & Hinweise", marginX, sourcesY);
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9);
+  const configLines: string[] = [];
+  const first = people.find((p) => p.result)?.result;
+  if (first) {
+    configLines.push(
+      `Config-Version: v${first.sources.configVersion} (Stand ${first.sources.configLastUpdated}).`,
+    );
+  }
+  const yearBuckets = new Map<string, ScenarioPersonExport>();
+  for (const p of people) {
+    if (!p.result) continue;
+    const key = `${p.tariffType}-${p.year}`;
+    if (!yearBuckets.has(key)) yearBuckets.set(key, p);
+  }
+  const perYearLines: string[] = [];
+  for (const p of yearBuckets.values()) {
+    const s = p.result!.sources;
+    perYearLines.push(
+      `${tariffName(p.tariffType)} ${p.year} - Tarif-Version ${s.tariffVersion} (gueltig ${s.effectiveFrom} bis ${s.effectiveTo}, abgerufen ${s.retrievedAt})`,
+    );
+    perYearLines.push(`  Tarifentgelte: ${s.tariffTable.url}`);
+    if (s.jsz) perYearLines.push(`  JSZ: ${s.jsz.url}`);
+    perYearLines.push(`  Arbeitgeberanteil: ${s.employerShare.url}`);
+  }
   const sources = [
-    "TV-L Tabellenentgelte: https://oeffentlicher-dienst.info/tv-l/",
-    "TV-L JSZ (Par. 20 TV-L, seit 2019 auf Stand 2018 eingefroren): https://oeffentlicher-dienst.info/tv-l/allg/jsz.html",
-    "TV-Aerzte: keine Jahressonderzahlung; Lohnnebenkosten Ae1-Ae4 (26/24/22/21 %).",
-    "Arbeitgeberanteil TV-L: pauschal 28 % Sozialversicherung.",
+    ...configLines,
+    ...perYearLines,
     "Hinweis: Berechnung ohne Gewaehr. Individuelle Beitraege koennen abweichen.",
   ];
   let y = sourcesY + 14;

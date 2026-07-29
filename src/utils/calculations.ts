@@ -2,6 +2,7 @@ import { getTariffEntry, TariffType } from "@/data/tariffData";
 import { findMatchingDFGRate, getDFGYearlyRate, type DFGRate } from "@/data/dfgData";
 
 export interface CalculationResult {
+  baseMonthlyGross: number;
   monthlyGross: number;
   yearlyGross: number;
   jahressonderzahlung: number;
@@ -94,6 +95,7 @@ export const calculatePersonnelCosts = (
   }
 
   return {
+    baseMonthlyGross,
     monthlyGross,
     yearlyGross,
     jahressonderzahlung,

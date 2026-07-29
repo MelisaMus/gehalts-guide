@@ -2,6 +2,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { CalculationResult, formatCurrency, formatPercentage } from "@/utils/calculations";
 import { TrendingUp, Calendar, User, Briefcase, TrendingDown, Minus } from "lucide-react";
+import { Calculator } from "lucide-react";
 import { PersonnelCostForecast } from "./PersonnelCostForecast";
 
 interface ResultsDisplayProps {
@@ -99,6 +100,81 @@ export const ResultsDisplay = ({ result, currentYear }: ResultsDisplayProps) => 
             <span className="font-medium">{result.ftePercentage}%</span>
           </div>
         </div>
+      </Card>
+
+      <Card className="p-6 shadow-[var(--shadow-card)] border-2 bg-gradient-to-br from-card to-card/95">
+        <div className="flex items-center gap-2 mb-4">
+          <Calculator className="h-5 w-5 text-primary" />
+          <h3 className="text-lg font-semibold text-card-foreground">Rechenschritte</h3>
+        </div>
+        <ol className="space-y-3 text-sm">
+          <li className="flex flex-col gap-1 p-3 rounded-lg bg-muted/40 border border-border">
+            <div className="flex justify-between gap-2">
+              <span className="font-medium text-foreground">1. Tabellenentgelt (Monat, Vollzeit)</span>
+              <span className="font-mono font-semibold text-foreground">{formatCurrency(result.baseMonthlyGross)}</span>
+            </div>
+            <span className="text-xs text-muted-foreground">Tarifentgelt aus der gewählten Entgeltgruppe und Stufe.</span>
+          </li>
+          <li className="flex flex-col gap-1 p-3 rounded-lg bg-muted/40 border border-border">
+            <div className="flex justify-between gap-2">
+              <span className="font-medium text-foreground">2. FTE-Faktor ({result.ftePercentage}%)</span>
+              <span className="font-mono font-semibold text-foreground">× {(result.ftePercentage / 100).toFixed(2)}</span>
+            </div>
+            <div className="flex justify-between gap-2 text-xs text-muted-foreground">
+              <span>= FTE-adjustiertes Monatsentgelt</span>
+              <span className="font-mono">{formatCurrency(result.monthlyGross)}</span>
+            </div>
+          </li>
+          <li className="flex flex-col gap-1 p-3 rounded-lg bg-muted/40 border border-border">
+            <div className="flex justify-between gap-2">
+              <span className="font-medium text-foreground">3. Jahresbrutto (× 12 Monate)</span>
+              <span className="font-mono font-semibold text-foreground">{formatCurrency(result.yearlyGross)}</span>
+            </div>
+            <span className="text-xs text-muted-foreground font-mono">
+              {formatCurrency(result.monthlyGross)} × 12
+            </span>
+          </li>
+          {result.jahressonderzahlung > 0 && result.jahressonderzahlungRate !== undefined && (
+            <li className="flex flex-col gap-1 p-3 rounded-lg bg-accent/10 border border-accent/20">
+              <div className="flex justify-between gap-2">
+                <span className="font-medium text-foreground">
+                  4. Jahressonderzahlung ({formatPercentage(result.jahressonderzahlungRate)} × Monatsentgelt)
+                </span>
+                <span className="font-mono font-semibold text-foreground">+ {formatCurrency(result.jahressonderzahlung)}</span>
+              </div>
+              <span className="text-xs text-muted-foreground font-mono">
+                {formatCurrency(result.monthlyGross)} × {(result.jahressonderzahlungRate / 100).toFixed(4)}
+              </span>
+            </li>
+          )}
+          <li className="flex flex-col gap-1 p-3 rounded-lg bg-muted/40 border border-border">
+            <div className="flex justify-between gap-2">
+              <span className="font-medium text-foreground">
+                {result.jahressonderzahlung > 0 ? "5" : "4"}. Bruttosumme (Jahr inkl. JSZ)
+              </span>
+              <span className="font-mono font-semibold text-foreground">{formatCurrency(result.totalGrossWithBonus)}</span>
+            </div>
+          </li>
+          <li className="flex flex-col gap-1 p-3 rounded-lg bg-accent/10 border border-accent/20">
+            <div className="flex justify-between gap-2">
+              <span className="font-medium text-foreground">
+                {result.jahressonderzahlung > 0 ? "6" : "5"}. Arbeitgeberanteil ({formatPercentage(result.employerShareRate * 100)})
+              </span>
+              <span className="font-mono font-semibold text-foreground">+ {formatCurrency(result.employerShare)}</span>
+            </div>
+            <span className="text-xs text-muted-foreground font-mono">
+              {formatCurrency(result.totalGrossWithBonus)} × {result.employerShareRate.toFixed(3)}
+            </span>
+          </li>
+          <li className="flex flex-col gap-1 p-3 rounded-lg bg-primary/15 border-2 border-primary/30">
+            <div className="flex justify-between gap-2">
+              <span className="font-bold text-foreground">
+                = Gesamte Personalkosten (jährlich)
+              </span>
+              <span className="font-mono font-bold text-primary">{formatCurrency(result.totalPersonnelCost)}</span>
+            </div>
+          </li>
+        </ol>
       </Card>
 
       {result.dfgRate && result.dfgYearlyRate && (

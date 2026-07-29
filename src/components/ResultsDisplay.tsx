@@ -2,6 +2,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { CalculationResult, formatCurrency, formatPercentage } from "@/utils/calculations";
 import { TrendingUp, Calendar, User, Briefcase, TrendingDown, Minus } from "lucide-react";
+import { Calculator } from "lucide-react";
 import { PersonnelCostForecast } from "./PersonnelCostForecast";
 
 interface ResultsDisplayProps {

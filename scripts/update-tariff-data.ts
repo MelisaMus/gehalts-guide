@@ -307,6 +307,17 @@ function updateJszInTariffData(source: string, jsz: Record<string, number>) {
 }
 
 function main() {
+  const args = process.argv.slice(2);
+  const dryRun = args.includes("--dry-run") || args.includes("--check") || args.includes("-n");
+  if (args.includes("--help") || args.includes("-h")) {
+    console.log(`Nutzung: bun run scripts/update-tariff-data.ts [--dry-run]
+
+  --dry-run, --check, -n   Nur Plausibilitätschecks ausführen; keine Dateien
+                           schreiben und keine Tests starten.
+  --help, -h               Diese Hilfe anzeigen.`);
+    process.exit(0);
+  }
+
   // 1) Config einlesen & parsen ----------------------------------
   let raw: unknown;
   try {
@@ -357,6 +368,30 @@ function main() {
   }
 
   log("plausibilität", "Alle Checks bestanden – schreibe Dateien.");
+
+  if (dryRun) {
+    log("dry-run", "Modus aktiv – überspringe Dateischreiben und Tests.");
+    // Vorschau: welche Änderungen würden gepatcht werden?
+    const previewTariff = replaceGeneratedBlock(
+      tariffSrcOriginal,
+      "tariff-sources",
+      buildTariffSourcesBlock(config),
+    );
+    const { changes: jszDelta } = updateJszInTariffData(
+      previewTariff,
+      config.jahressonderzahlungTvl,
+    );
+    const calcWouldChange =
+      replaceGeneratedBlock(calcSrcOriginal, "employer-share", buildEmployerShareBlock(config)) !==
+      calcSrcOriginal;
+    const tariffWouldChange = previewTariff !== tariffSrcOriginal;
+    log(
+      "vorschau",
+      `tariffData.ts würde ${tariffWouldChange ? "geändert" : "unverändert bleiben"} ` +
+        `(${jszDelta} JSZ-Delta), calculations.ts würde ${calcWouldChange ? "geändert" : "unverändert bleiben"}.`,
+    );
+    process.exit(0);
+  }
 
   // 5) Schreiben -------------------------------------------------
   let tariffSrc = replaceGeneratedBlock(tariffSrcOriginal, "tariff-sources", buildTariffSourcesBlock(config));

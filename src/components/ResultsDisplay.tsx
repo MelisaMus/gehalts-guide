@@ -1,22 +1,37 @@
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { CalculationResult, formatCurrency, formatPercentage } from "@/utils/calculations";
-import { TrendingUp, Calendar, User, Briefcase, TrendingDown, Minus } from "lucide-react";
-import { Calculator } from "lucide-react";
+import { TrendingUp, Calendar, User, Briefcase, TrendingDown, Minus, Calculator, Download } from "lucide-react";
 import { PersonnelCostForecast } from "./PersonnelCostForecast";
+import { exportResultsToPdf } from "@/utils/pdfExport";
+import { TariffType } from "@/data/tariffData";
 
 interface ResultsDisplayProps {
   result: CalculationResult;
   currentYear: number;
+  tariffType: TariffType;
+  grade: string;
+  gradeLabel: string;
+  stufe: number;
 }
 
-export const ResultsDisplay = ({ result, currentYear }: ResultsDisplayProps) => {
+export const ResultsDisplay = ({ result, currentYear, tariffType, grade, gradeLabel, stufe }: ResultsDisplayProps) => {
+  const handleExport = () => {
+    exportResultsToPdf({ result, tariffType, year: currentYear, grade, gradeLabel, stufe });
+  };
   return (
     <div className="space-y-4 animate-in fade-in-50 duration-500">
       <Card className="p-6 shadow-[var(--shadow-card)] border-2 bg-gradient-to-br from-card to-card/95">
-        <div className="flex items-center gap-2 mb-4">
-          <Briefcase className="h-5 w-5 text-primary" />
-          <h3 className="text-lg font-semibold text-card-foreground">Kostenübersicht</h3>
+        <div className="flex items-center justify-between gap-2 mb-4 flex-wrap">
+          <div className="flex items-center gap-2">
+            <Briefcase className="h-5 w-5 text-primary" />
+            <h3 className="text-lg font-semibold text-card-foreground">Kostenübersicht</h3>
+          </div>
+          <Button onClick={handleExport} variant="outline" size="sm" className="gap-2">
+            <Download className="h-4 w-4" />
+            PDF-Export
+          </Button>
         </div>
         
         <div className="space-y-4">

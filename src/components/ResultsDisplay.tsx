@@ -2,9 +2,10 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CalculationResult, formatCurrency, formatPercentage } from "@/utils/calculations";
-import { TrendingUp, Calendar, User, Briefcase, TrendingDown, Minus, Calculator, Download } from "lucide-react";
+import { TrendingUp, Calendar, User, Briefcase, TrendingDown, Minus, Calculator, Download, FileSpreadsheet } from "lucide-react";
 import { PersonnelCostForecast } from "./PersonnelCostForecast";
 import { exportResultsToPdf } from "@/utils/pdfExport";
+import { exportResultsToXlsx } from "@/utils/xlsxExport";
 import { TariffType } from "@/data/tariffData";
 
 interface ResultsDisplayProps {
@@ -20,6 +21,9 @@ export const ResultsDisplay = ({ result, currentYear, tariffType, grade, gradeLa
   const handleExport = () => {
     exportResultsToPdf({ result, tariffType, year: currentYear, grade, gradeLabel, stufe });
   };
+  const handleExcelExport = () => {
+    void exportResultsToXlsx({ result, tariffType, year: currentYear, grade, gradeLabel, stufe });
+  };
   return (
     <div className="space-y-4 animate-in fade-in-50 duration-500">
       <Card className="p-6 shadow-[var(--shadow-card)] border-2 bg-gradient-to-br from-card to-card/95">
@@ -28,10 +32,16 @@ export const ResultsDisplay = ({ result, currentYear, tariffType, grade, gradeLa
             <Briefcase className="h-5 w-5 text-primary" />
             <h3 className="text-lg font-semibold text-card-foreground">Kostenübersicht</h3>
           </div>
-          <Button onClick={handleExport} variant="outline" size="sm" className="gap-2">
-            <Download className="h-4 w-4" />
-            PDF-Export
-          </Button>
+          <div className="flex gap-2 flex-wrap">
+            <Button onClick={handleExport} variant="outline" size="sm" className="gap-2">
+              <Download className="h-4 w-4" />
+              PDF-Export
+            </Button>
+            <Button onClick={handleExcelExport} variant="outline" size="sm" className="gap-2">
+              <FileSpreadsheet className="h-4 w-4" />
+              XLSX-Export
+            </Button>
+          </div>
         </div>
         
         <div className="space-y-4">

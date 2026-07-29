@@ -25,7 +25,12 @@ import {
   TariffType,
 } from "@/data/tariffData";
 import { calculatePersonnelCosts } from "@/utils/calculations";
-import { Plus, Trash2, Users } from "lucide-react";
+import {
+  exportScenarioToCsv,
+  exportScenarioToPdf,
+  type ScenarioPersonExport,
+} from "@/utils/scenarioExport";
+import { Plus, Trash2, Users, FileDown, FileSpreadsheet } from "lucide-react";
 
 interface ScenarioPerson {
   id: string;
@@ -132,6 +137,24 @@ export const ScenarioView = () => {
     }),
     { persons: 0, gross: 0, employer: 0, total: 0 }
   );
+
+  const buildExport = (): ScenarioPersonExport[] =>
+    rows.map(({ person, result }) => {
+      const entry = getTariffData(person.tariffType, person.year).find(
+        (e) => e.grade === person.grade,
+      );
+      return {
+        label: person.label,
+        tariffType: person.tariffType,
+        year: person.year,
+        grade: person.grade,
+        gradeLabel: entry?.label ?? person.grade,
+        stufe: person.stufe,
+        fte: person.fte,
+        count: person.count,
+        result,
+      };
+    });
 
   return (
     <div className="max-w-6xl mx-auto space-y-6">
@@ -298,9 +321,24 @@ export const ScenarioView = () => {
       </Card>
 
       <Card className="p-6 shadow-[var(--shadow-elevated)] border-2">
-        <h3 className="text-lg font-bold text-foreground mb-4">
-          Übersicht & Summe
-        </h3>
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <h3 className="text-lg font-bold text-foreground">Übersicht & Summe</h3>
+          <div className="flex gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => exportScenarioToCsv(buildExport())}
+            >
+              <FileSpreadsheet className="h-4 w-4 mr-1" /> CSV-Export
+            </Button>
+            <Button
+              size="sm"
+              onClick={() => exportScenarioToPdf(buildExport())}
+            >
+              <FileDown className="h-4 w-4 mr-1" /> PDF-Export
+            </Button>
+          </div>
+        </div>
         <div className="overflow-x-auto">
           <Table>
             <TableHeader>

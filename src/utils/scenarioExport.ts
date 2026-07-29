@@ -111,8 +111,26 @@ export const exportScenarioToCsv = (people: ScenarioPersonExport[]) => {
   const csv = [headers, ...rows, totalsRow]
     .map((row) => row.map(csvEscape).join(";"))
     .join("\n");
+  // Versionsblock als Kommentarzeilen voranstellen
+  const first = people.find((p) => p.result)?.result;
+  const versionLines: string[] = [];
+  if (first) {
+    versionLines.push(`# Config-Version: v${first.sources.configVersion} (${first.sources.configLastUpdated})`);
+  }
+  const seen = new Set<string>();
+  for (const p of people) {
+    if (!p.result) continue;
+    const key = `${p.tariffType}-${p.year}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const s = p.result.sources;
+    versionLines.push(
+      `# ${tariffName(p.tariffType)} ${p.year}: Tarif-Version ${s.tariffVersion}, gültig ${s.effectiveFrom} bis ${s.effectiveTo}, abgerufen ${s.retrievedAt}`,
+    );
+  }
+  const csvWithVersion = [...versionLines, csv].join("\n");
   // BOM for Excel-friendly UTF-8
-  const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+  const blob = new Blob(["\uFEFF" + csvWithVersion], { type: "text/csv;charset=utf-8;" });
   download(blob, `Personalkosten_Szenario_${timestamp()}.csv`);
 };
 

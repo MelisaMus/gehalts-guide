@@ -1,13 +1,55 @@
 {
-  "$schema": "Definierte Quelle für JSZ- und Arbeitgeberanteil-Tabellenwerte.",
-  "sources": {
-    "jsz_tvl": {
-      "url": "https://oeffentlicher-dienst.info/tv-l/allg/jahressonderzahlung.html",
-      "note": "Jahressonderzahlung TV-L seit Tarifrunde 2019 als absoluter Betrag auf Stand 2018 eingefroren (§ 20 TV-L). Effektive Prozentsätze bezogen auf Tabelle 2021."
+  "$schema": "Definierte Quelle für Tarifdaten, JSZ- und Arbeitgeberanteile. Wird von scripts/update-tariff-data.ts in src/data/tariffData.ts und src/utils/calculations.ts eingespielt.",
+  "configVersion": "1.0.0",
+  "lastUpdated": "2026-07-29",
+  "tariffYears": {
+    "2025": {
+      "version": "2025.1",
+      "effectiveFrom": "2024-11-01",
+      "effectiveTo": "2026-03-31",
+      "retrievedAt": "2026-07-29",
+      "sources": {
+        "tvlTable": {
+          "url": "https://oeffentlicher-dienst.info/c/t/rechner/tv-l/allg?id=tv-l-2025&matrix=1",
+          "note": "TV-L Tabellenentgelte 2025 (TdL, Anlage B)."
+        },
+        "aerzteTable": {
+          "url": "https://oeffentlicher-dienst.info/c/t/rechner/aerzte/uniklinik?id=tv-aerzte-2025&matrix=12",
+          "note": "TV-Ärzte Uniklinik 2025."
+        },
+        "jsz": {
+          "url": "https://oeffentlicher-dienst.info/tv-l/allg/jsz.html",
+          "note": "§ 20 TV-L, seit Tarifrunde 2019 auf Stand 2018 eingefroren. Effektive Prozentsätze bezogen auf Tabelle 2021."
+        },
+        "employerShare": {
+          "url": "https://oeffentlicher-dienst.info/lohnnebenkosten/",
+          "note": "TV-L: SV-Pauschale 28 %. TV-Ärzte: Lohnnebenkosten Ä1–Ä4 (26/24/22/21 %)."
+        }
+      }
     },
-    "employer_share": {
-      "url": "https://oeffentlicher-dienst.info/lohnnebenkosten/",
-      "note": "Arbeitgeberanteil (Sozialversicherung + Umlagen). TV-L pauschal, TV-Ärzte grade-spezifisch."
+    "2026": {
+      "version": "2026.1",
+      "effectiveFrom": "2026-04-01",
+      "effectiveTo": "2027-02-28",
+      "retrievedAt": "2026-07-29",
+      "sources": {
+        "tvlTable": {
+          "url": "https://oeffentlicher-dienst.info/c/t/rechner/tv-l/tr/2025?id=tv-l-2026&matrix=1",
+          "note": "TV-L Tabellenentgelte 2026 (gültig 01.04.2026 – 28.02.2027)."
+        },
+        "aerzteTable": {
+          "url": "https://oeffentlicher-dienst.info/c/t/rechner/aerzte/uniklinik?id=tv-aerzte-2026&matrix=12",
+          "note": "TV-Ärzte Uniklinik 2026 (Projektion, ~3 % Steigerung)."
+        },
+        "jsz": {
+          "url": "https://oeffentlicher-dienst.info/tv-l/allg/jsz.html",
+          "note": "§ 20 TV-L, seit Tarifrunde 2019 auf Stand 2018 eingefroren. Effektive Prozentsätze bezogen auf Tabelle 2021."
+        },
+        "employerShare": {
+          "url": "https://oeffentlicher-dienst.info/lohnnebenkosten/",
+          "note": "TV-L: SV-Pauschale 28 %. TV-Ärzte: Lohnnebenkosten Ä1–Ä4 (26/24/22/21 %)."
+        }
+      }
     }
   },
   "jahressonderzahlungTvl": {

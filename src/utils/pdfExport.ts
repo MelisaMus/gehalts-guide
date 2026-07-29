@@ -28,6 +28,7 @@ export const exportResultsToPdf = ({
   const marginX = 40;
   const tariffName = tariffType === "TVL" ? "TV-L" : "TV-Aerzte";
   const entry = getTariffEntry(tariffType, year, grade);
+  const src = result.sources;
 
   doc.setFontSize(18);
   doc.setFont("helvetica", "bold");
@@ -40,11 +41,16 @@ export const exportResultsToPdf = ({
     marginX,
     68,
   );
-  doc.text(`Erstellt am ${new Date().toLocaleDateString("de-DE")}`, marginX, 82);
+  doc.text(
+    `Datenstand: Config v${src.configVersion} (${src.configLastUpdated}) - Tarif ${src.tariffVersion} (gueltig ${src.effectiveFrom} bis ${src.effectiveTo})`,
+    marginX,
+    82,
+  );
+  doc.text(`Erstellt am ${new Date().toLocaleDateString("de-DE")} - abgerufen am ${src.retrievedAt}`, marginX, 96);
   doc.setTextColor(0);
 
   autoTable(doc, {
-    startY: 100,
+    startY: 114,
     head: [["Eingabewert", "Wert"]],
     body: [
       ["Tarif", `${tariffName} ${year}`],
@@ -156,13 +162,10 @@ export const exportResultsToPdf = ({
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9);
   const sources = [
-    tariffType === "TVL"
-      ? `TV-L Tabellenentgelte ${year}: https://oeffentlicher-dienst.info/c/t/rechner/tv-l/tr/${year}`
-      : `TV-Aerzte Tabellenentgelte ${year}: https://oeffentlicher-dienst.info/c/t/rechner/tv-aerzte-tdl`,
-    tariffType === "TVL"
-      ? "TV-L Jahressonderzahlung (Par. 20 TV-L, seit 2019 auf Stand 2018 eingefroren): https://oeffentlicher-dienst.info/tv-l/allg/jsz.html"
-      : "TV-Aerzte: keine Jahressonderzahlung nach TV-L Par. 20; Lohnnebenkosten gestaffelt Ae1-Ae4 (26/24/22/21 %).",
-    "Arbeitgeberanteil TV-L: pauschal 28 % Sozialversicherung (Renten-, Kranken-, Arbeitslosen-, Pflege-, Unfallversicherung).",
+    `Config-Version: v${src.configVersion} (Stand ${src.configLastUpdated}). Tarif-Version: ${src.tariffVersion} (${src.effectiveFrom} bis ${src.effectiveTo}).`,
+    `Tarifentgelte: ${src.tariffTable.url} - ${src.tariffTable.note}`,
+    ...(src.jsz ? [`Jahressonderzahlung: ${src.jsz.url} - ${src.jsz.note}`] : []),
+    `Arbeitgeberanteil: ${src.employerShare.url} - ${src.employerShare.note}`,
     "Hinweis: Berechnung ohne Gewaehr. Individuelle Beitraege (z.B. VBL, KV-Zusatzbeitrag) koennen abweichen.",
   ];
   let y = sourcesY + 14;

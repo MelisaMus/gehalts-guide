@@ -2,7 +2,9 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CalculationResult, formatCurrency, formatPercentage } from "@/utils/calculations";
-import { TrendingUp, Calendar, User, Briefcase, TrendingDown, Minus, Calculator, Download, FileSpreadsheet } from "lucide-react";
+import { TrendingUp, Calendar, User, Briefcase, TrendingDown, Minus, Calculator, Download, FileSpreadsheet, Info } from "lucide-react";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { ChevronDown } from "lucide-react";
 import { PersonnelCostForecast } from "./PersonnelCostForecast";
 import { exportResultsToPdf } from "@/utils/pdfExport";
 import { exportResultsToXlsx } from "@/utils/xlsxExport";
@@ -200,6 +202,67 @@ export const ResultsDisplay = ({ result, currentYear, tariffType, grade, gradeLa
             </div>
           </li>
         </ol>
+      </Card>
+
+      <Card className="p-6 shadow-[var(--shadow-card)] border-2 bg-gradient-to-br from-card to-card/95">
+        <Collapsible defaultOpen={false}>
+          <CollapsibleTrigger className="flex w-full items-center justify-between gap-2 text-left">
+            <div className="flex items-center gap-2">
+              <Info className="h-5 w-5 text-primary" />
+              <h3 className="text-lg font-semibold text-card-foreground">Datenquellen &amp; Version</h3>
+            </div>
+            <ChevronDown className="h-4 w-4 text-muted-foreground transition-transform data-[state=open]:rotate-180" />
+          </CollapsibleTrigger>
+          <div className="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+            <div className="p-2 rounded bg-muted/40 border border-border">
+              <div className="text-muted-foreground">Config-Version</div>
+              <div className="font-mono font-medium text-foreground">
+                v{result.sources.configVersion}
+                <span className="text-muted-foreground"> · {result.sources.configLastUpdated}</span>
+              </div>
+            </div>
+            <div className="p-2 rounded bg-muted/40 border border-border">
+              <div className="text-muted-foreground">Tarif-Version</div>
+              <div className="font-mono font-medium text-foreground">
+                {result.sources.tariffVersion}
+              </div>
+            </div>
+            <div className="p-2 rounded bg-muted/40 border border-border">
+              <div className="text-muted-foreground">Gültig</div>
+              <div className="font-mono font-medium text-foreground">
+                {result.sources.effectiveFrom} – {result.sources.effectiveTo}
+              </div>
+            </div>
+          </div>
+          <CollapsibleContent className="mt-3 space-y-2 text-sm">
+            <div className="p-3 rounded-lg bg-muted/40 border border-border">
+              <div className="font-medium text-foreground">Tarifentgelte</div>
+              <a href={result.sources.tariffTable.url} target="_blank" rel="noopener noreferrer" className="text-primary underline break-all text-xs">
+                {result.sources.tariffTable.url}
+              </a>
+              <p className="text-xs text-muted-foreground mt-1">{result.sources.tariffTable.note}</p>
+            </div>
+            {result.sources.jsz && (
+              <div className="p-3 rounded-lg bg-muted/40 border border-border">
+                <div className="font-medium text-foreground">Jahressonderzahlung</div>
+                <a href={result.sources.jsz.url} target="_blank" rel="noopener noreferrer" className="text-primary underline break-all text-xs">
+                  {result.sources.jsz.url}
+                </a>
+                <p className="text-xs text-muted-foreground mt-1">{result.sources.jsz.note}</p>
+              </div>
+            )}
+            <div className="p-3 rounded-lg bg-muted/40 border border-border">
+              <div className="font-medium text-foreground">Arbeitgeberanteil</div>
+              <a href={result.sources.employerShare.url} target="_blank" rel="noopener noreferrer" className="text-primary underline break-all text-xs">
+                {result.sources.employerShare.url}
+              </a>
+              <p className="text-xs text-muted-foreground mt-1">{result.sources.employerShare.note}</p>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Datenstand: abgerufen am {result.sources.retrievedAt}.
+            </p>
+          </CollapsibleContent>
+        </Collapsible>
       </Card>
 
       {result.dfgRate && result.dfgYearlyRate && (

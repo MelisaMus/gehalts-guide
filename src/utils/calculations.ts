@@ -1,5 +1,24 @@
-import { getTariffEntry, TariffType } from "@/data/tariffData";
+import {
+  getTariffEntry,
+  getTariffSources,
+  TariffType,
+  TARIFF_CONFIG_VERSION,
+  TARIFF_CONFIG_LAST_UPDATED,
+  TariffSourceRef,
+} from "@/data/tariffData";
 import { findMatchingDFGRate, getDFGYearlyRate, type DFGRate } from "@/data/dfgData";
+
+export interface CalculationSources {
+  configVersion: string;
+  configLastUpdated: string;
+  tariffVersion: string;
+  effectiveFrom: string;
+  effectiveTo: string;
+  retrievedAt: string;
+  tariffTable: TariffSourceRef;
+  jsz?: TariffSourceRef;
+  employerShare: TariffSourceRef;
+}
 
 export interface CalculationResult {
   baseMonthlyGross: number;
@@ -16,8 +35,12 @@ export interface CalculationResult {
   dfgYearlyRate?: number;
   dfgDifference?: number;
   dfgDifferencePercentage?: number;
+  sources: CalculationSources;
 }
 
+// @generated:employer-share-start
+// Wird von scripts/update-tariff-data.ts aus scripts/tariff-config.json geschrieben.
+// Config-Version: 1.0.0 (Stand: 2026-07-29).
 // Employer's share includes:
 // - Pension insurance (Rentenversicherung)
 // - Health insurance (Krankenversicherung)
@@ -34,6 +57,7 @@ const EMPLOYER_SHARE_RATE_AERZTE: Record<string, number> = {
   "AE3": 0.22, // Ä3: 22%
   "AE4": 0.21, // Ä4: 21%
 };
+// @generated:employer-share-end
 
 // Helper function to get employer share rate
 const getEmployerShareRate = (tariffType: TariffType, grade: string): number => {
@@ -82,6 +106,20 @@ export const calculatePersonnelCosts = (
   // Total personnel cost
   const totalPersonnelCost = totalGrossWithBonus + employerShare;
 
+  // Source metadata for this calculation
+  const yearSources = getTariffSources(year);
+  const sources: CalculationSources = {
+    configVersion: TARIFF_CONFIG_VERSION,
+    configLastUpdated: TARIFF_CONFIG_LAST_UPDATED,
+    tariffVersion: yearSources.version,
+    effectiveFrom: yearSources.effectiveFrom,
+    effectiveTo: yearSources.effectiveTo,
+    retrievedAt: yearSources.retrievedAt,
+    tariffTable: tariffType === "TVL" ? yearSources.tvlTable : yearSources.aerzteTable,
+    jsz: tariffType === "TVL" ? yearSources.jsz : undefined,
+    employerShare: yearSources.employerShare,
+  };
+
   // Find matching DFG rate if available
   const dfgRate = findMatchingDFGRate(tariffType, grade, stufe, year);
   let dfgYearlyRate: number | undefined;
@@ -109,6 +147,7 @@ export const calculatePersonnelCosts = (
     dfgYearlyRate,
     dfgDifference,
     dfgDifferencePercentage,
+    sources,
   };
 };
 

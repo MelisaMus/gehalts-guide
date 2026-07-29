@@ -155,7 +155,7 @@ function main() {
 
   let calcSrc = readFileSync(CALC_PATH, "utf8");
   calcSrc = replaceGeneratedBlock(calcSrc, "employer-share", buildEmployerShareBlock(config));
-  writeFileSync(CALC_PATH, calcUpdated /* placeholder unused */ ? calcUpdated : calcSrc);
+  writeFileSync(CALC_PATH, calcSrc);
   log("arbeitgeberanteil", `EMPLOYER_SHARE-Block in ${CALC_PATH} aktualisiert.`);
 
   log("tests", "Starte Vitest ...");

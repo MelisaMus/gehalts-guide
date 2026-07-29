@@ -121,12 +121,15 @@ const TVL_2026: TariffEntry[] = [
   { grade: "E15", label: "E 15", stufe1: 5658.38, stufe2: 6067.30, stufe3: 6283.38, stufe4: 7050.89, stufe5: 7632.07, stufe6: 7854.52, jahressonderzahlung: 32.53 },
 ];
 
-// TV-Ärzte 2026 Tariff Data (Projected with ~3% increase)
+// TV-Ärzte 2026 Tariff Data (University Clinics) – offizielle Werte
+// Gültig 01.04.2026 – 31.05.2027
+// Quelle: https://oeffentlicher-dienst.info/c/t/rechner/aerzte/uniklinik?id=tv-aerzte-2026&matrix=12
+// Jahreswerte durch 12 geteilt (kaufmännisch gerundet auf 2 Nachkommastellen)
 const TV_AERZTE_2026: TariffEntry[] = [
-  { grade: "AE1", label: "Ä 1 (Arzt)", stufe1: 5795.72, stufe2: 6124.23, stufe3: 6358.88, stufe4: 6765.63, stufe5: 7250.52, stufe6: 7439.66 },
-  { grade: "AE2", label: "Ä 2 (Facharzt)", stufe1: 7649.43, stufe2: 8290.80, stufe3: 8853.94, stufe4: 9170.40, stufe5: 9342.91, stufe6: 9581.34 },
-  { grade: "AE3", label: "Ä 3 (Oberarzt)", stufe1: 9581.34, stufe2: 10144.49, stufe3: 10950.08, stufe4: 0, stufe5: 0, stufe6: 0 },
-  { grade: "AE4", label: "Ä 4 (Stv. leitender Arzt)", stufe1: 11270.81, stufe2: 12076.38, stufe3: 12717.75, stufe4: 0, stufe5: 0, stufe6: 0 },
+  { grade: "AE1", label: "Ä 1 (Arzt)", stufe1: 5792.90, stufe2: 6121.26, stufe3: 6355.79, stufe4: 6762.34, stufe5: 7247.00, stufe6: 7436.05 },
+  { grade: "AE2", label: "Ä 2 (Facharzt)", stufe1: 7645.72, stufe2: 8286.77, stufe3: 8849.64, stufe4: 9165.95, stufe5: 9338.38, stufe6: 9576.69 },
+  { grade: "AE3", label: "Ä 3 (Oberarzt)", stufe1: 9576.69, stufe2: 10139.57, stufe3: 10944.77, stufe4: 0, stufe5: 0, stufe6: 0 },
+  { grade: "AE4", label: "Ä 4 (Stv. leitender Arzt)", stufe1: 11265.33, stufe2: 12070.52, stufe3: 12711.58, stufe4: 0, stufe5: 0, stufe6: 0 },
 ];
 
 // All tariff data organized by year

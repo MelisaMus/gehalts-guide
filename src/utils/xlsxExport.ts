@@ -47,6 +47,7 @@ export const exportResultsToXlsx = async ({
 }: ExportContext) => {
   const tariffName = tariffType === "TVL" ? "TV-L" : "TV-Ärzte";
   const entry = getTariffEntry(tariffType, year, grade);
+  const src = result.sources;
   const wb = new ExcelJS.Workbook();
   wb.creator = "Digitaler Personalkostenrechner";
   wb.created = new Date();
@@ -63,6 +64,8 @@ export const exportResultsToXlsx = async ({
     ["Entgeltgruppe", gradeLabel],
     ["Stufe", stufe],
     ["Vollzeitäquivalent (VZÄ) in %", result.ftePercentage],
+    ["Config-Version", `v${src.configVersion} (${src.configLastUpdated})`],
+    ["Tarif-Version", `${src.tariffVersion} (gültig ${src.effectiveFrom} – ${src.effectiveTo})`],
     ["Tabellenentgelt (Monat, Vollzeit)", result.baseMonthlyGross],
     ["FTE-adjustiertes Monatsentgelt", result.monthlyGross],
     ["Jahresbrutto (× 12)", result.yearlyGross],
@@ -161,6 +164,20 @@ export const exportResultsToXlsx = async ({
   ];
   styleHeader(sources.getRow(1));
   const srcRows: [string, string][] = [
+    ["Config-Version", `v${src.configVersion} (Stand: ${src.configLastUpdated})`],
+    ["Tarif-Version", `${src.tariffVersion}`],
+    ["Gültigkeitszeitraum", `${src.effectiveFrom} – ${src.effectiveTo}`],
+    ["Abgerufen am", src.retrievedAt],
+    ["Tarifentgelte – URL", src.tariffTable.url],
+    ["Tarifentgelte – Hinweis", src.tariffTable.note],
+    ...(src.jsz
+      ? ([
+          ["Jahressonderzahlung – URL", src.jsz.url],
+          ["Jahressonderzahlung – Hinweis", src.jsz.note],
+        ] as [string, string][])
+      : []),
+    ["Arbeitgeberanteil – URL", src.employerShare.url],
+    ["Arbeitgeberanteil – Hinweis", src.employerShare.note],
     [
       `${tariffName} Tabellenentgelte ${year}`,
       tariffType === "TVL"

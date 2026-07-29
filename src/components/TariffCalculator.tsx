@@ -212,7 +212,18 @@ export const TariffCalculator = () => {
         </Button>
       </Card>
 
-      {result && <ResultsDisplay result={result} currentYear={selectedYear} />}
+      {result && (
+        <ResultsDisplay
+          result={result}
+          currentYear={selectedYear}
+          tariffType={tariffType}
+          grade={selectedGrade}
+          gradeLabel={
+            tariffData.find((e) => e.grade === selectedGrade)?.label ?? selectedGrade
+          }
+          stufe={selectedStufe}
+        />
+      )}
     </div>
   );
 };

@@ -36,12 +36,33 @@ export const ResultsDisplay = ({ result, currentYear }: ResultsDisplayProps) => 
           </div>
 
           {result.jahressonderzahlung > 0 && (
-            <div className="flex justify-between items-center p-3 rounded-lg bg-accent/10 border border-accent/20">
-              <div className="flex items-center gap-2">
-                <TrendingUp className="h-4 w-4 text-accent" />
-                <span className="text-sm font-medium text-foreground">Jahressonderzahlung</span>
+            <div className="p-3 rounded-lg bg-accent/10 border border-accent/20 space-y-2">
+              <div className="flex justify-between items-center">
+                <div className="flex items-center gap-2">
+                  <TrendingUp className="h-4 w-4 text-accent" />
+                  <span className="text-sm font-medium text-foreground">
+                    Jahressonderzahlung
+                    {result.jahressonderzahlungRate !== undefined && (
+                      <span className="text-xs text-muted-foreground ml-1">
+                        ({formatPercentage(result.jahressonderzahlungRate)} eines Monatsentgelts)
+                      </span>
+                    )}
+                  </span>
+                </div>
+                <span className="text-lg font-bold text-accent">{formatCurrency(result.jahressonderzahlung)}</span>
               </div>
-              <span className="text-lg font-bold text-accent">{formatCurrency(result.jahressonderzahlung)}</span>
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                Gemäß § 20 TV-L seit Tarifrunde 2019 auf dem Stand 2018 eingefroren. Verwendete Prozentsätze (Tabelle 2021):
+                E1–E4: 87,43 % · E5–E8: 88,14 % · E9a–E11: 74,35 % · E12–E13: 46,47 % · E14–E15: 32,53 %.{" "}
+                <a
+                  href="https://oeffentlicher-dienst.info/tv-l/allg/jsz.html"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline hover:text-accent"
+                >
+                  Quelle: oeffentlicher-dienst.info
+                </a>
+              </p>
             </div>
           )}
 

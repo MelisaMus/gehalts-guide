@@ -72,3 +72,27 @@ describe("TV-Ärzte Berechnung", () => {
     expect(r.totalPersonnelCost).toBeCloseTo(yearly * 1.24, 2);
   });
 });
+
+describe("Versionierung / Datenquellen im CalculationResult", () => {
+  it("TV-L 2026: enthält Config- und Tarif-Version + alle Quellen inkl. JSZ", () => {
+    const r = calculatePersonnelCosts("TVL", 2026, "E13", 3, 100)!;
+    expect(r.sources.configVersion).toMatch(/^\d+\.\d+\.\d+$/);
+    expect(r.sources.tariffVersion).toBe("2026.1");
+    expect(r.sources.effectiveFrom).toBe("2026-04-01");
+    expect(r.sources.tariffTable.url).toContain("oeffentlicher-dienst.info");
+    expect(r.sources.jsz?.url).toContain("jsz.html");
+    expect(r.sources.employerShare.url).toContain("lohnnebenkosten");
+  });
+
+  it("TV-L 2025: Tarif-Version 2025.1", () => {
+    const r = calculatePersonnelCosts("TVL", 2025, "E13", 3, 100)!;
+    expect(r.sources.tariffVersion).toBe("2025.1");
+  });
+
+  it("TV-Ärzte: keine JSZ-Quelle, aber Tabellenquelle + Arbeitgeberanteil vorhanden", () => {
+    const r = calculatePersonnelCosts("AERZTE", 2026, "AE2", 2, 100)!;
+    expect(r.sources.jsz).toBeUndefined();
+    expect(r.sources.tariffTable.url).toContain("aerzte");
+    expect(r.sources.employerShare.url).toContain("lohnnebenkosten");
+  });
+});

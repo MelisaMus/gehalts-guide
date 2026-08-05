@@ -12,6 +12,8 @@ import {
   CostMode,
 } from "@/utils/calculations";
 import { CostModeSettings } from "./CostModeSettings";
+import { InfoTooltip } from "./InfoTooltip";
+import { glossary, contributionGlossary } from "@/lib/glossary";
 import { TrendingUp, Calendar, User, Briefcase, TrendingDown, Minus, Calculator, Download, FileSpreadsheet, Info } from "lucide-react";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { ChevronDown } from "lucide-react";

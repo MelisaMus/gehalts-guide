@@ -101,7 +101,10 @@ export const ResultsDisplay = ({ result, currentYear, tariffType, grade, gradeLa
               </div>
               <div className="flex flex-col">
                 <span className="text-sm font-semibold text-card-foreground">Arbeitgeberanteil</span>
-                <span className="text-xs text-muted-foreground">ca. {formatPercentage(result.employerShareRate * 100)} Sozialversicherung</span>
+                <span className="text-xs text-muted-foreground">
+                  ca. {Math.round(result.employerShareRate * 100)}% Sozialversicherung
+                  {result.employerShareBreakdown ? " (gedeckelt)" : ""}
+                </span>
               </div>
             </div>
             <span className="text-xl font-bold text-accent-foreground">{formatCurrency(result.employerShare)}</span>
@@ -182,6 +185,38 @@ export const ResultsDisplay = ({ result, currentYear, tariffType, grade, gradeLa
               <span className="font-mono font-semibold text-foreground">{formatCurrency(result.totalGrossWithBonus)}</span>
             </div>
           </li>
+          {result.employerShareBreakdown ? (
+            <>
+              {result.employerShareBreakdown.map((line, idx) => (
+                <li key={line.key} className="flex flex-col gap-1 p-3 rounded-lg bg-accent/10 border border-accent/20">
+                  <div className="flex justify-between gap-2">
+                    <span className="font-medium text-foreground">
+                      {(result.jahressonderzahlung > 0 ? 6 : 5) + idx}. {line.label} ({formatPercentage(line.rate * 100).replace(".", ",")}, gedeckelt bei {formatCurrency(line.ceilingMonthly)})
+                    </span>
+                    <span className="font-mono font-semibold text-foreground">+ {formatCurrency(line.yearlyAmount)}</span>
+                  </div>
+                  <span className="text-xs text-muted-foreground font-mono">
+                    Bemessungsbasis: {formatCurrency(line.baseMonthly)}/Monat
+                    {line.capped ? " (gedeckelt)" : " (volles Monatsentgelt)"} × {line.rate} × 12
+                  </span>
+                </li>
+              ))}
+              <li className="flex flex-col gap-1 p-3 rounded-lg bg-accent/10 border border-accent/20">
+                <div className="flex justify-between gap-2">
+                  <span className="font-medium text-foreground">
+                    {(result.jahressonderzahlung > 0 ? 6 : 5) + result.employerShareBreakdown.length}. Arbeitgeberanteil gesamt
+                    <span className="text-xs text-muted-foreground ml-1">
+                      (effektiv ca. {Math.round(result.employerShareRate * 100)}%)
+                    </span>
+                  </span>
+                  <span className="font-mono font-semibold text-foreground">+ {formatCurrency(result.employerShare)}</span>
+                </div>
+                <span className="text-xs text-muted-foreground">
+                  Beitragsbemessungsgrenzen 2026: RV/ALV {formatCurrency(8450)} · KV/PV {formatCurrency(5812.5)} (monatlich).
+                </span>
+              </li>
+            </>
+          ) : (
           <li className="flex flex-col gap-1 p-3 rounded-lg bg-accent/10 border border-accent/20">
             <div className="flex justify-between gap-2">
               <span className="font-medium text-foreground">
@@ -193,6 +228,7 @@ export const ResultsDisplay = ({ result, currentYear, tariffType, grade, gradeLa
               {formatCurrency(result.totalGrossWithBonus)} × {result.employerShareRate.toFixed(3)}
             </span>
           </li>
+          )}
           <li className="flex flex-col gap-1 p-3 rounded-lg bg-primary/15 border-2 border-primary/30">
             <div className="flex justify-between gap-2">
               <span className="font-bold text-foreground">

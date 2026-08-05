@@ -52,24 +52,54 @@ describe("TV-L Jahressonderzahlung (Tabellenwerte 2021)", () => {
 });
 
 describe("TV-Ärzte Berechnung", () => {
-  const RATES: Record<string, number> = { AE1: 0.26, AE2: 0.24, AE3: 0.22, AE4: 0.21 };
+  const BBG_RV = 8450;
+  const BBG_KV = 5812.5;
+  const expectedEmployerYearly = (monthly: number) =>
+    (Math.min(monthly, BBG_RV) * (0.093 + 0.013) + Math.min(monthly, BBG_KV) * (0.0855 + 0.018)) * 12;
 
-  for (const [grade, rate] of Object.entries(RATES)) {
-    it(`${grade}: Arbeitgeberanteil = ${(rate * 100).toFixed(0)}%, keine JSZ`, () => {
+  for (const grade of ["AE1", "AE2", "AE3", "AE4"]) {
+    it(`${grade}: gedeckelter Arbeitgeberanteil, keine JSZ`, () => {
+      const entry = getTariffEntry("AERZTE", 2026, grade)!;
       const r = calculatePersonnelCosts("AERZTE", 2026, grade, 1, 100)!;
-      expect(r.employerShareRate).toBe(rate);
       expect(r.jahressonderzahlung).toBe(0);
       expect(r.jahressonderzahlungRate).toBeUndefined();
+      expect(r.employerShare).toBeCloseTo(expectedEmployerYearly(entry.stufe1), 2);
+      expect(r.employerShareBreakdown).toHaveLength(4);
     });
   }
 
-  it("AE2 Stufe 2 (100% FTE): yearlyGross + 24% Arbeitgeberanteil", () => {
+  it("AE2 Stufe 2 (100% FTE): Summe = Jahresbrutto + gedeckelter Arbeitgeberanteil", () => {
     const entry = getTariffEntry("AERZTE", 2026, "AE2")!;
     const r = calculatePersonnelCosts("AERZTE", 2026, "AE2", 2, 100)!;
     const yearly = entry.stufe2 * 12;
+    const employer = expectedEmployerYearly(entry.stufe2);
     expect(r.yearlyGross).toBeCloseTo(yearly, 2);
-    expect(r.employerShare).toBeCloseTo(yearly * 0.24, 2);
-    expect(r.totalPersonnelCost).toBeCloseTo(yearly * 1.24, 2);
+    expect(r.employerShare).toBeCloseTo(employer, 2);
+    expect(r.totalPersonnelCost).toBeCloseTo(yearly + employer, 2);
+    expect(r.employerShareRate).toBeCloseTo(employer / yearly, 6);
+    expect(r.employerShareRate).toBeLessThan(0.24);
+  });
+
+  it("Deckelung greift oberhalb der BBG (KV/PV immer, RV/ALV nur bei sehr hohem Entgelt)", () => {
+    const entry = getTariffEntry("AERZTE", 2026, "AE4")!;
+    const r = calculatePersonnelCosts("AERZTE", 2026, "AE4", 3, 100)!;
+    const kv = r.employerShareBreakdown!.find((l) => l.key === "kv")!;
+    expect(kv.baseMonthly).toBe(Math.min(entry.stufe3, BBG_KV));
+    expect(kv.capped).toBe(entry.stufe3 > BBG_KV);
+    const rv = r.employerShareBreakdown!.find((l) => l.key === "rv")!;
+    expect(rv.baseMonthly).toBe(Math.min(entry.stufe3, BBG_RV));
+  });
+
+  it("Teilzeit (50%) senkt die Bemessungsbasis entsprechend", () => {
+    const entry = getTariffEntry("AERZTE", 2026, "AE2")!;
+    const r = calculatePersonnelCosts("AERZTE", 2026, "AE2", 2, 50)!;
+    expect(r.employerShare).toBeCloseTo(expectedEmployerYearly(entry.stufe2 * 0.5), 2);
+  });
+
+  it("TV-L behält die tarifliche Pauschale (28%) ohne Deckelung", () => {
+    const r = calculatePersonnelCosts("TVL", 2026, "E13", 3, 100)!;
+    expect(r.employerShareRate).toBe(0.28);
+    expect(r.employerShareBreakdown).toBeUndefined();
   });
 });
 

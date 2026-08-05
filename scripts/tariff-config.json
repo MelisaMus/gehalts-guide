@@ -65,5 +65,20 @@
     "AE2": 0.24,
     "AE3": 0.22,
     "AE4": 0.21
+  },
+  "socialContributions": {
+    "note": "Beitragsbemessungsgrenzen und Arbeitgeber-Beitragssätze. MÜSSEN jährlich anhand der Sozialversicherungs-Rechengrößenverordnung (SVRechGrV) aktualisiert werden.",
+    "source": "https://www.bmas.de/DE/Service/Gesetze-und-Gesetzesvorhaben/sozialversicherungsrechengroessenverordnung-2026.html",
+    "2026": {
+      "version": "2026.1",
+      "bbgRvAlvMonthly": 8450,
+      "bbgKvPvMonthly": 5812.5,
+      "employerRates": {
+        "rv": 0.093,
+        "alv": 0.013,
+        "kv": 0.0855,
+        "pv": 0.018
+      }
+    }
   }
 }

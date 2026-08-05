@@ -80,5 +80,14 @@
         "pv": 0.018
       }
     }
+  },
+  "additionalEmployerCosts": {
+    "note": "Defaults für den Modus 'Vollständige Personalzusatzkosten'. Diese Sätze sind bundesweit NICHT einheitlich und in der UI editierbar. VBL und Berufsgenossenschaft ungedeckelt, U2/U1/Insolvenzgeldumlage gedeckelt auf BBG KV/PV.",
+    "vbl": 0.048,
+    "bg": 0.012,
+    "u2": 0.003,
+    "insolvenzgeld": 0.0006,
+    "u1": 0.019,
+    "includeU1": false
   }
 }

@@ -173,6 +173,13 @@ export const PersonnelCostForecast = ({ result, currentYear }: PersonnelCostFore
 
         <div className="text-xs text-muted-foreground bg-muted/30 p-4 rounded-lg border space-y-1">
           <p><strong className="text-foreground">Hinweis:</strong> Diese Prognose basiert auf einer durchschnittlichen jährlichen Tariferhöhung von 3%.</p>
+          <p>
+            Berechnungsmodus:{" "}
+            <strong className="text-foreground">
+              {result.costMode === "full" ? "Vollständige Personalzusatzkosten" : "Gesetzliche Sozialversicherung"}
+            </strong>{" "}
+            – identisch zur Einzelberechnung.
+          </p>
           <p>Die tatsächlichen Tariferhöhungen können variieren. Stufensteigerungen sind nicht berücksichtigt.</p>
           <p>Die Gesamtkosten umfassen das Basisjahr ({currentYear}) plus {selectedYears} Prognosejahre.</p>
         </div>

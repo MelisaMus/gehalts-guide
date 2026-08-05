@@ -1,5 +1,9 @@
 import { describe, it, expect } from "vitest";
-import { calculatePersonnelCosts } from "./calculations";
+import {
+  calculatePersonnelCosts,
+  calculatePersonnelCostForecast,
+  DEFAULT_ADDITIONAL_COST_RATES,
+} from "./calculations";
 import { getTariffEntry } from "@/data/tariffData";
 
 // Expected JSZ percentages (Tabelle 2021, § 20 TV-L, seit 2019 eingefroren)
@@ -124,5 +128,101 @@ describe("Versionierung / Datenquellen im CalculationResult", () => {
     expect(r.sources.jsz).toBeUndefined();
     expect(r.sources.tariffTable.url).toContain("aerzte");
     expect(r.sources.employerShare.url).toContain("lohnnebenkosten");
+  });
+});
+
+describe("Berechnungsmodus: vollständige Personalzusatzkosten", () => {
+  const BBG_RV = 8450;
+  const BBG_KV = 5812.5;
+  const D = DEFAULT_ADDITIONAL_COST_RATES;
+
+  it("Standardmodus bleibt unverändert (nur 4 gesetzliche Posten)", () => {
+    const base = calculatePersonnelCosts("AERZTE", 2026, "AE2", 3, 100)!;
+    const explicit = calculatePersonnelCosts("AERZTE", 2026, "AE2", 3, 100, "statutory")!;
+    expect(base.costMode).toBe("statutory");
+    expect(base.employerShareBreakdown).toHaveLength(4);
+    expect(explicit.employerShare).toBeCloseTo(base.employerShare, 6);
+    expect(base.employerShareLabel).toBe("Arbeitgeberanteil Sozialversicherung");
+  });
+
+  it("Vollmodus ergänzt vier Posten und erhöht die Gesamtkosten", () => {
+    const statutory = calculatePersonnelCosts("AERZTE", 2026, "AE2", 3, 100)!;
+    const full = calculatePersonnelCosts("AERZTE", 2026, "AE2", 3, 100, "full")!;
+    expect(full.costMode).toBe("full");
+    expect(full.employerShareLabel).toBe("Personalzusatzkosten gesamt");
+    expect(full.employerShareBreakdown).toHaveLength(8);
+    expect(full.employerShare).toBeGreaterThan(statutory.employerShare);
+    expect(full.totalPersonnelCost).toBeGreaterThan(statutory.totalPersonnelCost);
+  });
+
+  it("VBL und BG sind UNGEDECKELT, U2 und Insolvenzgeldumlage GEDECKELT", () => {
+    const entry = getTariffEntry("AERZTE", 2026, "AE4")!;
+    const monthly = entry.stufe3; // liegt über der BBG KV/PV
+    expect(monthly).toBeGreaterThan(BBG_KV);
+    const r = calculatePersonnelCosts("AERZTE", 2026, "AE4", 3, 100, "full")!;
+    const line = (k: string) => r.employerShareBreakdown!.find((l) => l.key === k)!;
+
+    for (const k of ["vbl", "bg"]) {
+      expect(line(k).ceilingMonthly).toBeNull();
+      expect(line(k).capped).toBe(false);
+      expect(line(k).baseMonthly).toBeCloseTo(monthly, 6);
+    }
+    for (const k of ["u2", "insolvenzgeld"]) {
+      expect(line(k).ceilingMonthly).toBe(BBG_KV);
+      expect(line(k).capped).toBe(true);
+      expect(line(k).baseMonthly).toBe(BBG_KV);
+    }
+
+    expect(line("vbl").yearlyAmount).toBeCloseTo(monthly * D.vbl * 12, 6);
+    expect(line("bg").yearlyAmount).toBeCloseTo(monthly * D.bg * 12, 6);
+    expect(line("u2").yearlyAmount).toBeCloseTo(BBG_KV * D.u2 * 12, 6);
+    expect(line("insolvenzgeld").yearlyAmount).toBeCloseTo(BBG_KV * D.insolvenzgeld * 12, 6);
+    expect(line("rv").baseMonthly).toBe(Math.min(monthly, BBG_RV));
+  });
+
+  it("U1 ist standardmäßig aus und kann optional gedeckelt hinzugenommen werden", () => {
+    const off = calculatePersonnelCosts("AERZTE", 2026, "AE2", 2, 100, "full")!;
+    expect(off.employerShareBreakdown!.some((l) => l.key === "u1")).toBe(false);
+
+    const on = calculatePersonnelCosts("AERZTE", 2026, "AE2", 2, 100, "full", { ...D, includeU1: true })!;
+    const u1 = on.employerShareBreakdown!.find((l) => l.key === "u1")!;
+    expect(on.employerShareBreakdown).toHaveLength(9);
+    expect(u1.ceilingMonthly).toBe(BBG_KV);
+    expect(u1.baseMonthly).toBe(Math.min(on.monthlyGross, BBG_KV));
+  });
+
+  it("editierbare Sätze wirken sich direkt aus", () => {
+    const r = calculatePersonnelCosts("AERZTE", 2026, "AE1", 1, 100, "full", { ...D, vbl: 0.06, bg: 0 })!;
+    const vbl = r.employerShareBreakdown!.find((l) => l.key === "vbl")!;
+    const bg = r.employerShareBreakdown!.find((l) => l.key === "bg")!;
+    expect(vbl.yearlyAmount).toBeCloseTo(r.monthlyGross * 0.06 * 12, 6);
+    expect(bg.yearlyAmount).toBe(0);
+  });
+
+  it("TV-L im Vollmodus rechnet itemisiert statt mit der 28 %-Pauschale", () => {
+    const statutory = calculatePersonnelCosts("TVL", 2026, "E13", 3, 100)!;
+    expect(statutory.employerShareRate).toBe(0.28);
+    expect(statutory.employerShareBreakdown).toBeUndefined();
+
+    const full = calculatePersonnelCosts("TVL", 2026, "E13", 3, 100, "full")!;
+    expect(full.employerShareBreakdown).toHaveLength(8);
+    expect(full.jahressonderzahlung).toBeCloseTo(statutory.jahressonderzahlung, 2);
+  });
+
+  it("Teilzeit skaliert alle Zusatzposten mit", () => {
+    const fullTime = calculatePersonnelCosts("AERZTE", 2026, "AE1", 1, 100, "full")!;
+    const halfTime = calculatePersonnelCosts("AERZTE", 2026, "AE1", 1, 50, "full")!;
+    const v1 = fullTime.employerShareBreakdown!.find((l) => l.key === "vbl")!;
+    const v2 = halfTime.employerShareBreakdown!.find((l) => l.key === "vbl")!;
+    expect(v2.yearlyAmount).toBeCloseTo(v1.yearlyAmount / 2, 6);
+  });
+
+  it("Prognose verwendet denselben Modus", () => {
+    const full = calculatePersonnelCosts("AERZTE", 2026, "AE2", 3, 100, "full")!;
+    const statutory = calculatePersonnelCosts("AERZTE", 2026, "AE2", 3, 100)!;
+    const fFull = calculatePersonnelCostForecast(full, 2026, 2);
+    const fStat = calculatePersonnelCostForecast(statutory, 2026, 2);
+    expect(fFull[0].totalPersonnelCost).toBeGreaterThan(fStat[0].totalPersonnelCost);
+    expect(fFull[1].totalPersonnelCost).toBeGreaterThan(fFull[0].totalPersonnelCost);
   });
 });

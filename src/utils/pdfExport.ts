@@ -49,6 +49,10 @@ export const exportResultsToPdf = ({
   doc.text(`Erstellt am ${new Date().toLocaleDateString("de-DE")} - abgerufen am ${src.retrievedAt}`, marginX, 96);
   doc.setTextColor(0);
 
+  const modeLabel =
+    result.costMode === "full" ? "Vollstaendige Personalzusatzkosten" : "Gesetzliche Sozialversicherung";
+  const shareLabel = result.costMode === "full" ? "Personalzusatzkosten gesamt" : "Arbeitgeberanteil";
+
   autoTable(doc, {
     startY: 114,
     head: [["Eingabewert", "Wert"]],
@@ -57,11 +61,12 @@ export const exportResultsToPdf = ({
       ["Entgeltgruppe", gradeLabel],
       ["Stufe", String(stufe)],
       ["Vollzeitaequivalent (VZAE)", `${result.ftePercentage}%`],
+      ["Berechnungsmodus", modeLabel],
       ["Tabellenentgelt (Monat, Vollzeit)", formatCurrency(result.baseMonthlyGross)],
       ...(result.jahressonderzahlungRate !== undefined
         ? [["JSZ-Prozentsatz (Par. 20 TV-L)", formatPercentage(result.jahressonderzahlungRate)]]
         : []),
-      ["Arbeitgeberanteil-Satz", formatPercentage(result.employerShareRate * 100)],
+      [`${shareLabel} (effektiver Satz)`, formatPercentage(result.employerShareRate * 100)],
     ],
     theme: "grid",
     headStyles: { fillColor: [37, 99, 235] },
@@ -90,11 +95,27 @@ export const exportResultsToPdf = ({
     "Bruttosumme (Jahr inkl. JSZ)",
     formatCurrency(result.totalGrossWithBonus),
   ]);
-  steps.push([
-    `${step++}.`,
-    `Arbeitgeberanteil (${formatPercentage(result.employerShareRate * 100)} x Bruttosumme)`,
-    `+ ${formatCurrency(result.employerShare)}`,
-  ]);
+  if (result.employerShareBreakdown) {
+    result.employerShareBreakdown.forEach((line) => {
+      steps.push([
+        `${step++}.`,
+        `${line.label} (${(line.rate * 100).toFixed(2)} % auf ${formatCurrency(line.baseMonthly)}/Monat` +
+          `${line.ceilingMonthly === null ? ", ohne Deckelung" : line.capped ? ", gedeckelt" : ""})`,
+        `+ ${formatCurrency(line.yearlyAmount)}`,
+      ]);
+    });
+    steps.push([
+      `${step++}.`,
+      `${shareLabel} (effektiv ${formatPercentage(result.employerShareRate * 100)})`,
+      `+ ${formatCurrency(result.employerShare)}`,
+    ]);
+  } else {
+    steps.push([
+      `${step++}.`,
+      `Arbeitgeberanteil (${formatPercentage(result.employerShareRate * 100)} x Bruttosumme)`,
+      `+ ${formatCurrency(result.employerShare)}`,
+    ]);
+  }
   steps.push(["=", "Gesamte Personalkosten (jaehrlich)", formatCurrency(result.totalPersonnelCost)]);
 
   autoTable(doc, {
@@ -163,6 +184,13 @@ export const exportResultsToPdf = ({
   doc.setFontSize(9);
   const sources = [
     `Config-Version: v${src.configVersion} (Stand ${src.configLastUpdated}). Tarif-Version: ${src.tariffVersion} (${src.effectiveFrom} bis ${src.effectiveTo}).`,
+    `Berechnungsmodus: ${modeLabel}.`,
+    ...(result.costMode === "full"
+      ? [
+          `Zusatzkosten-Saetze: VBL ${(result.additionalRates.vbl * 100).toFixed(2)} % (ungedeckelt), Berufsgenossenschaft ${(result.additionalRates.bg * 100).toFixed(2)} % (ungedeckelt), Umlage U2 ${(result.additionalRates.u2 * 100).toFixed(2)} % (gedeckelt), Insolvenzgeldumlage ${(result.additionalRates.insolvenzgeld * 100).toFixed(2)} % (gedeckelt)${result.additionalRates.includeU1 ? `, Umlage U1 ${(result.additionalRates.u1 * 100).toFixed(2)} % (gedeckelt)` : ""}.`,
+          "VBL- und BG-Saetze sind arbeitgeber- bzw. gefahrklassenabhaengig und frei anpassbar.",
+        ]
+      : []),
     `Tarifentgelte: ${src.tariffTable.url} - ${src.tariffTable.note}`,
     ...(src.jsz ? [`Jahressonderzahlung: ${src.jsz.url} - ${src.jsz.note}`] : []),
     `Arbeitgeberanteil: ${src.employerShare.url} - ${src.employerShare.note}`,

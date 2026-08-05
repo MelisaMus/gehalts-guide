@@ -46,6 +46,9 @@ export const exportResultsToXlsx = async ({
   stufe,
 }: ExportContext) => {
   const tariffName = tariffType === "TVL" ? "TV-L" : "TV-Ärzte";
+  const modeLabel =
+    result.costMode === "full" ? "Vollständige Personalzusatzkosten" : "Gesetzliche Sozialversicherung";
+  const shareLabel = result.employerShareLabel;
   const entry = getTariffEntry(tariffType, year, grade);
   const src = result.sources;
   const wb = new ExcelJS.Workbook();
@@ -64,6 +67,7 @@ export const exportResultsToXlsx = async ({
     ["Entgeltgruppe", gradeLabel],
     ["Stufe", stufe],
     ["Vollzeitäquivalent (VZÄ) in %", result.ftePercentage],
+    ["Berechnungsmodus", modeLabel],
     ["Config-Version", `v${src.configVersion} (${src.configLastUpdated})`],
     ["Tarif-Version", `${src.tariffVersion} (gültig ${src.effectiveFrom} – ${src.effectiveTo})`],
     ["Tabellenentgelt (Monat, Vollzeit)", result.baseMonthlyGross],
@@ -74,8 +78,8 @@ export const exportResultsToXlsx = async ({
       ? ([["JSZ-Prozentsatz (§ 20 TV-L)", `${formatPercentage(result.jahressonderzahlungRate)}`]] as [string, string][])
       : []),
     ["Bruttosumme (Jahr inkl. JSZ)", result.totalGrossWithBonus],
-    ["Arbeitgeberanteil-Satz", `${formatPercentage(result.employerShareRate * 100)}`],
-    ["Arbeitgeberanteil (Betrag)", result.employerShare],
+    [`${shareLabel} – effektiver Satz`, `${formatPercentage(result.employerShareRate * 100)}`],
+    [`${shareLabel} (Betrag)`, result.employerShare],
     ["Gesamte Personalkosten (jährlich)", result.totalPersonnelCost],
   ];
   overviewRows.forEach(([k, v]) => {
@@ -114,13 +118,32 @@ export const exportResultsToXlsx = async ({
     });
   }
   stepRows.push({ n: n++, desc: "Bruttosumme (Jahr inkl. JSZ)", formula: "Jahresbrutto + JSZ", amount: result.totalGrossWithBonus });
-  stepRows.push({
-    n: n++,
-    desc: `Arbeitgeberanteil (${formatPercentage(result.employerShareRate * 100)} × Bruttosumme)`,
-    formula: `${result.totalGrossWithBonus.toFixed(2)} × ${result.employerShareRate.toFixed(3)}`,
-    amount: result.employerShare,
-  });
-  stepRows.push({ n: "=", desc: "Gesamte Personalkosten (jährlich)", formula: "Bruttosumme + Arbeitgeberanteil", amount: result.totalPersonnelCost });
+  if (result.employerShareBreakdown) {
+    result.employerShareBreakdown.forEach((line) => {
+      stepRows.push({
+        n: n++,
+        desc: `${line.label} (${(line.rate * 100).toFixed(2)} %${
+          line.ceilingMonthly === null ? ", ohne Deckelung" : line.capped ? ", gedeckelt" : ""
+        })`,
+        formula: `${line.baseMonthly.toFixed(2)} × ${line.rate} × 12`,
+        amount: line.yearlyAmount,
+      });
+    });
+    stepRows.push({
+      n: n++,
+      desc: `${shareLabel} (effektiv ${formatPercentage(result.employerShareRate * 100)})`,
+      formula: "Summe der Einzelposten",
+      amount: result.employerShare,
+    });
+  } else {
+    stepRows.push({
+      n: n++,
+      desc: `Arbeitgeberanteil (${formatPercentage(result.employerShareRate * 100)} × Bruttosumme)`,
+      formula: `${result.totalGrossWithBonus.toFixed(2)} × ${result.employerShareRate.toFixed(3)}`,
+      amount: result.employerShare,
+    });
+  }
+  stepRows.push({ n: "=", desc: "Gesamte Personalkosten (jährlich)", formula: `Bruttosumme + ${shareLabel}`, amount: result.totalPersonnelCost });
   stepRows.forEach((r) => {
     const row = steps.addRow(r);
     row.getCell("amount").numFmt = EUR;
@@ -190,12 +213,26 @@ export const exportResultsToXlsx = async ({
         ? "§ 20 TV-L, seit Tarifrunde 2019 auf Stand 2018 eingefroren. Verwendete Prozentsätze (Tabelle 2021). Quelle: https://oeffentlicher-dienst.info/tv-l/allg/jsz.html"
         : "TV-Ärzte: keine Jahressonderzahlung nach § 20 TV-L.",
     ],
+    ["Berechnungsmodus", modeLabel],
     [
-      "Arbeitgeberanteil",
-      tariffType === "TVL"
-        ? "TV-L: pauschal 28 % Sozialversicherung (Renten-, Kranken-, Arbeitslosen-, Pflege-, Unfallversicherung)."
-        : "TV-Ärzte: Lohnnebenkosten gestaffelt Ä1–Ä4 (26 / 24 / 22 / 21 %).",
+      "Arbeitgeberanteil / Zusatzkosten",
+      result.employerShareBreakdown
+        ? result.employerShareBreakdown
+            .map(
+              (l) =>
+                `${l.label}: ${(l.rate * 100).toFixed(2)} % ${l.ceilingMonthly === null ? "(ungedeckelt)" : "(gedeckelt auf BBG)"}`,
+            )
+            .join(" · ")
+        : "TV-L: pauschal 28 % Sozialversicherung (Renten-, Kranken-, Arbeitslosen-, Pflege-, Unfallversicherung).",
     ],
+    ...(result.costMode === "full"
+      ? ([
+          [
+            "Hinweis Zusatzkosten",
+            "VBL-Umlage und Berufsgenossenschaft werden auf das volle Monatsbrutto berechnet (keine Deckelung); Umlage U2, Insolvenzgeldumlage (und ggf. U1) sind auf die BBG KV/PV gedeckelt. Die Sätze sind arbeitgeberspezifisch anpassbar.",
+          ],
+        ] as [string, string][])
+      : []),
     ["Haftungshinweis", "Berechnung ohne Gewähr. Individuelle Beiträge (z. B. VBL, KV-Zusatzbeitrag) können abweichen."],
     ["Erstellt am", new Date().toLocaleString("de-DE")],
   ];

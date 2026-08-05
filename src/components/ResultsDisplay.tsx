@@ -1,7 +1,17 @@
+import { useMemo, useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { CalculationResult, formatCurrency, formatPercentage } from "@/utils/calculations";
+import {
+  CalculationResult,
+  formatCurrency,
+  formatPercentage,
+  calculatePersonnelCosts,
+  DEFAULT_ADDITIONAL_COST_RATES,
+  AdditionalCostRates,
+  CostMode,
+} from "@/utils/calculations";
+import { CostModeSettings } from "./CostModeSettings";
 import { TrendingUp, Calendar, User, Briefcase, TrendingDown, Minus, Calculator, Download, FileSpreadsheet, Info } from "lucide-react";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { ChevronDown } from "lucide-react";
@@ -19,7 +29,32 @@ interface ResultsDisplayProps {
   stufe: number;
 }
 
-export const ResultsDisplay = ({ result, currentYear, tariffType, grade, gradeLabel, stufe }: ResultsDisplayProps) => {
+export const ResultsDisplay = ({
+  result: baseResult,
+  currentYear,
+  tariffType,
+  grade,
+  gradeLabel,
+  stufe,
+}: ResultsDisplayProps) => {
+  const [costMode, setCostMode] = useState<CostMode>("statutory");
+  const [additionalRates, setAdditionalRates] = useState<AdditionalCostRates>(DEFAULT_ADDITIONAL_COST_RATES);
+
+  const result = useMemo(
+    () =>
+      calculatePersonnelCosts(
+        tariffType,
+        currentYear,
+        grade,
+        stufe,
+        baseResult.ftePercentage,
+        costMode,
+        additionalRates,
+      ) ?? baseResult,
+    [tariffType, currentYear, grade, stufe, baseResult, costMode, additionalRates],
+  );
+  const isFull = result.costMode === "full";
+
   const handleExport = () => {
     exportResultsToPdf({ result, tariffType, year: currentYear, grade, gradeLabel, stufe });
   };
@@ -28,6 +63,16 @@ export const ResultsDisplay = ({ result, currentYear, tariffType, grade, gradeLa
   };
   return (
     <div className="space-y-4 animate-in fade-in-50 duration-500">
+      <Card className="p-6 shadow-[var(--shadow-card)] border-2">
+        <h3 className="text-base font-semibold text-card-foreground mb-3">Berechnungsmodus</h3>
+        <CostModeSettings
+          mode={costMode}
+          onModeChange={setCostMode}
+          rates={additionalRates}
+          onRatesChange={setAdditionalRates}
+        />
+      </Card>
+
       <Card className="p-6 shadow-[var(--shadow-card)] border-2 bg-gradient-to-br from-card to-card/95">
         <div className="flex items-center justify-between gap-2 mb-4 flex-wrap">
           <div className="flex items-center gap-2">
@@ -100,10 +145,10 @@ export const ResultsDisplay = ({ result, currentYear, tariffType, grade, gradeLa
                 <User className="h-5 w-5 text-accent-foreground" />
               </div>
               <div className="flex flex-col">
-                <span className="text-sm font-semibold text-card-foreground">Arbeitgeberanteil</span>
+                <span className="text-sm font-semibold text-card-foreground">{result.employerShareLabel}</span>
                 <span className="text-xs text-muted-foreground">
-                  ca. {Math.round(result.employerShareRate * 100)}% Sozialversicherung
-                  {result.employerShareBreakdown ? " (gedeckelt)" : ""}
+                  effektiv {formatPercentage(result.employerShareRate * 100)} der Bruttosumme
+                  {isFull ? " (inkl. VBL, BG, Umlagen)" : result.employerShareBreakdown ? " (gedeckelt)" : ""}
                 </span>
               </div>
             </div>
@@ -191,7 +236,10 @@ export const ResultsDisplay = ({ result, currentYear, tariffType, grade, gradeLa
                 <li key={line.key} className="flex flex-col gap-1 p-3 rounded-lg bg-accent/10 border border-accent/20">
                   <div className="flex justify-between gap-2">
                     <span className="font-medium text-foreground">
-                      {(result.jahressonderzahlung > 0 ? 6 : 5) + idx}. {line.label} ({formatPercentage(line.rate * 100).replace(".", ",")}, gedeckelt bei {formatCurrency(line.ceilingMonthly)})
+                      {(result.jahressonderzahlung > 0 ? 6 : 5) + idx}. {line.label} ({(line.rate * 100).toFixed(2).replace(".", ",")} %
+                      {line.ceilingMonthly !== null
+                        ? `, gedeckelt bei ${formatCurrency(line.ceilingMonthly)}`
+                        : ", ohne Deckelung"})
                     </span>
                     <span className="font-mono font-semibold text-foreground">+ {formatCurrency(line.yearlyAmount)}</span>
                   </div>
@@ -199,14 +247,15 @@ export const ResultsDisplay = ({ result, currentYear, tariffType, grade, gradeLa
                     Bemessungsbasis: {formatCurrency(line.baseMonthly)}/Monat
                     {line.capped ? " (gedeckelt)" : " (volles Monatsentgelt)"} × {line.rate} × 12
                   </span>
+                  {line.note && <span className="text-xs text-muted-foreground italic">{line.note}</span>}
                 </li>
               ))}
               <li className="flex flex-col gap-1 p-3 rounded-lg bg-accent/10 border border-accent/20">
                 <div className="flex justify-between gap-2">
                   <span className="font-medium text-foreground">
-                    {(result.jahressonderzahlung > 0 ? 6 : 5) + result.employerShareBreakdown.length}. Arbeitgeberanteil gesamt
+                    {(result.jahressonderzahlung > 0 ? 6 : 5) + result.employerShareBreakdown.length}. {result.employerShareLabel}
                     <span className="text-xs text-muted-foreground ml-1">
-                      (effektiv ca. {Math.round(result.employerShareRate * 100)}%)
+                      (effektiv {formatPercentage(result.employerShareRate * 100)})
                     </span>
                   </span>
                   <span className="font-mono font-semibold text-foreground">+ {formatCurrency(result.employerShare)}</span>
@@ -375,27 +424,36 @@ export const ResultsDisplay = ({ result, currentYear, tariffType, grade, gradeLa
 
       <div className="text-xs text-muted-foreground bg-muted/30 p-4 rounded-lg border border-border">
         <p className="mb-2">
-          <strong>Hinweis:</strong> Der Arbeitgeberanteil ({formatPercentage(result.employerShareRate * 100)}) {result.employerShareRate === 0.208 ? 'umfasst geschätzte Sozialversicherungsbeiträge' : 'umfasst Lohnnebenkosten (LNK) für TV-Ärzte'}:
+          <strong>Hinweis:</strong> {result.employerShareLabel} für {gradeLabel} Stufe {stufe} ({result.ftePercentage}% VZÄ):{" "}
+          <strong className="text-foreground">{formatPercentage(result.employerShareRate * 100)}</strong> der Bruttosumme
+          {" "}({formatCurrency(result.employerShare)} pro Jahr) – Modus{" "}
+          {isFull ? "„Vollständige Personalzusatzkosten“" : "„Gesetzliche Sozialversicherung“"}.
         </p>
-        {result.employerShareRate === 0.208 ? (
-          <>
-            <ul className="list-disc list-inside space-y-1 ml-2">
-              <li>Rentenversicherung: ca. 9,3%</li>
-              <li>Krankenversicherung: ca. 7,3%</li>
-              <li>Arbeitslosenversicherung: ca. 1,2%</li>
-              <li>Pflegeversicherung: ca. 1,7%</li>
-              <li>Unfallversicherung: ca. 1,3%</li>
-            </ul>
-            <p className="mt-2 text-xs">
-              Gesamt: ca. 20,8%. Die tatsächlichen Beiträge können je nach individueller Situation variieren.
-            </p>
-          </>
+        {result.employerShareBreakdown ? (
+          <ul className="list-disc list-inside space-y-1 ml-2">
+            {result.employerShareBreakdown.map((line) => (
+              <li key={line.key}>
+                {line.label}: {(line.rate * 100).toFixed(2).replace(".", ",")} %
+                {line.ceilingMonthly === null
+                  ? " (ungedeckelt)"
+                  : line.capped
+                    ? ` (gedeckelt auf ${formatCurrency(line.ceilingMonthly)}/Monat)`
+                    : ""}{" "}
+                = {formatCurrency(line.yearlyAmount)}
+              </li>
+            ))}
+          </ul>
         ) : (
-          <p className="mt-2 text-xs">
-            Die Lohnnebenkosten sind im Bereich TV-Ärzte nach Entgeltgruppe gestaffelt (Ä1: 26%, Ä2: 24%, Ä3: 22%, Ä4: 21%). 
-            Die tatsächlichen Kosten können je nach individueller Situation variieren.
+          <p>
+            TV-L: tarifliche SV-Pauschale von {formatPercentage(result.employerShareRate * 100)} auf die Bruttosumme
+            inkl. Jahressonderzahlung.
           </p>
         )}
+        <p className="mt-2">
+          {isFull
+            ? "VBL-Umlage und Berufsgenossenschaft sind arbeitgeberspezifisch und in den erweiterten Einstellungen anpassbar."
+            : "Dieser Modus enthält ausschließlich die gesetzliche Sozialversicherung – ohne VBL, Berufsgenossenschaft und Umlagen."}
+        </p>
       </div>
     </div>
   );

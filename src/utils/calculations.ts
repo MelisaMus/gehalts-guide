@@ -20,6 +20,17 @@ export interface CalculationSources {
   employerShare: TariffSourceRef;
 }
 
+export interface EmployerContributionLine {
+  key: "rv" | "alv" | "kv" | "pv";
+  label: string;
+  rate: number; // Arbeitgeber-Beitragssatz
+  ceilingMonthly: number; // Beitragsbemessungsgrenze (monatlich)
+  baseMonthly: number; // tatsächlich herangezogene Bemessungsbasis (ggf. gedeckelt)
+  capped: boolean;
+  monthlyAmount: number;
+  yearlyAmount: number;
+}
+
 export interface CalculationResult {
   baseMonthlyGross: number;
   monthlyGross: number;
@@ -28,6 +39,7 @@ export interface CalculationResult {
   totalGrossWithBonus: number;
   employerShare: number;
   employerShareRate: number;
+  employerShareBreakdown?: EmployerContributionLine[];
   totalPersonnelCost: number;
   ftePercentage: number;
   jahressonderzahlungRate?: number;
@@ -58,6 +70,49 @@ const EMPLOYER_SHARE_RATE_AERZTE: Record<string, number> = {
   "AE4": 0.21, // Ä4: 21%
 };
 // @generated:employer-share-end
+
+// ---------------------------------------------------------------------------
+// Sozialversicherung 2026 – Beitragsbemessungsgrenzen (BBG) & Arbeitgebersätze
+//
+// WICHTIG: Diese Werte sind NICHT dauerhaft gültig. Die BBG werden jährlich per
+// Sozialversicherungs-Rechengrößenverordnung (SVRechGrV, BMAS) neu festgesetzt;
+// die Beitragssätze (insb. KV-Zusatzbeitrag) ändern sich ebenfalls jährlich.
+// Quelle: https://www.bmas.de/DE/Service/Gesetze-und-Gesetzesvorhaben/sozialversicherungsrechengroessenverordnung-2026.html
+// Bei einem Jahreswechsel müssen die Werte hier (bzw. in scripts/tariff-config.json
+// unter "socialContributions") aktualisiert werden.
+// ---------------------------------------------------------------------------
+export const SOCIAL_CONTRIBUTIONS_YEAR = 2026;
+export const BBG_RV_ALV_MONTHLY = 8450; // Renten-/Arbeitslosenversicherung
+export const BBG_KV_PV_MONTHLY = 5812.5; // Kranken-/Pflegeversicherung
+
+const EMPLOYER_CONTRIBUTION_RATES = [
+  { key: "rv", label: "Rentenversicherung", rate: 0.093, ceiling: BBG_RV_ALV_MONTHLY },
+  { key: "alv", label: "Arbeitslosenversicherung", rate: 0.013, ceiling: BBG_RV_ALV_MONTHLY },
+  { key: "kv", label: "Krankenversicherung", rate: 0.0855, ceiling: BBG_KV_PV_MONTHLY },
+  { key: "pv", label: "Pflegeversicherung", rate: 0.018, ceiling: BBG_KV_PV_MONTHLY },
+] as const;
+
+// Arbeitgeberanteil je SV-Zweig, jeweils auf die passende BBG gedeckelt.
+export const calculateEmployerContributions = (
+  monthlyGross: number
+): { lines: EmployerContributionLine[]; monthlyTotal: number; yearlyTotal: number } => {
+  const lines: EmployerContributionLine[] = EMPLOYER_CONTRIBUTION_RATES.map((c) => {
+    const baseMonthly = Math.min(monthlyGross, c.ceiling);
+    const monthlyAmount = baseMonthly * c.rate;
+    return {
+      key: c.key,
+      label: c.label,
+      rate: c.rate,
+      ceilingMonthly: c.ceiling,
+      baseMonthly,
+      capped: monthlyGross > c.ceiling,
+      monthlyAmount,
+      yearlyAmount: monthlyAmount * 12,
+    };
+  });
+  const monthlyTotal = lines.reduce((s, l) => s + l.monthlyAmount, 0);
+  return { lines, monthlyTotal, yearlyTotal: monthlyTotal * 12 };
+};
 
 // Helper function to get employer share rate
 const getEmployerShareRate = (tariffType: TariffType, grade: string): number => {
@@ -100,8 +155,16 @@ export const calculatePersonnelCosts = (
   // Get employer share rate based on tariff type and grade
   const employerShareRate = getEmployerShareRate(tariffType, grade);
 
-  // Calculate employer's share (social security contributions) on total gross
-  const employerShare = totalGrossWithBonus * employerShareRate;
+  // TV-Ärzte: exakte, nach SV-Zweigen getrennte und auf die BBG gedeckelte Berechnung.
+  // TV-L: weiterhin die tarifliche SV-Pauschale auf das Gesamtbrutto.
+  const useCappedCalculation = tariffType === "AERZTE";
+  const contributions = useCappedCalculation ? calculateEmployerContributions(monthlyGross) : null;
+  const employerShare = contributions
+    ? contributions.yearlyTotal
+    : totalGrossWithBonus * employerShareRate;
+  const effectiveEmployerShareRate = contributions
+    ? employerShare / totalGrossWithBonus
+    : employerShareRate;
 
   // Total personnel cost
   const totalPersonnelCost = totalGrossWithBonus + employerShare;
@@ -140,7 +203,8 @@ export const calculatePersonnelCosts = (
     jahressonderzahlungRate: tariffEntry.jahressonderzahlung,
     totalGrossWithBonus,
     employerShare,
-    employerShareRate,
+    employerShareRate: effectiveEmployerShareRate,
+    employerShareBreakdown: contributions?.lines,
     totalPersonnelCost,
     ftePercentage,
     dfgRate,

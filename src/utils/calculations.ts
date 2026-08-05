@@ -241,15 +241,28 @@ export const calculatePersonnelCostForecast = (
   annualTariffIncrease: number = 0.03 // 3% historical average
 ): ForecastYearData[] => {
   const forecast: ForecastYearData[] = [];
-  
+  const isCapped = !!baseResult.employerShareBreakdown;
+
   // Start with the current year's cost
   let currentCost = baseResult.totalPersonnelCost;
-  
+  let currentMonthlyGross = baseResult.monthlyGross;
+  let currentJsz = baseResult.jahressonderzahlung;
+
   for (let i = 1; i <= yearsAhead; i++) {
     const year = startYear + i;
     const increaseFactor = 1 + annualTariffIncrease;
-    currentCost = currentCost * increaseFactor;
-    
+
+    if (isCapped) {
+      // Brutto steigt mit der Tariferhöhung, die BBG-Deckelung greift erneut
+      // (BBG werden hier konstant gehalten – siehe Hinweis zur SVRechGrV).
+      currentMonthlyGross = currentMonthlyGross * increaseFactor;
+      currentJsz = currentJsz * increaseFactor;
+      const gross = currentMonthlyGross * 12 + currentJsz;
+      currentCost = gross + calculateEmployerContributions(currentMonthlyGross).yearlyTotal;
+    } else {
+      currentCost = currentCost * increaseFactor;
+    }
+
     forecast.push({
       year,
       totalPersonnelCost: currentCost,

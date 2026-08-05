@@ -12,6 +12,8 @@ import {
   CostMode,
 } from "@/utils/calculations";
 import { CostModeSettings } from "./CostModeSettings";
+import { InfoTooltip } from "./InfoTooltip";
+import { glossary, contributionGlossary } from "@/lib/glossary";
 import { TrendingUp, Calendar, User, Briefcase, TrendingDown, Minus, Calculator, Download, FileSpreadsheet, Info } from "lucide-react";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { ChevronDown } from "lucide-react";
@@ -114,7 +116,8 @@ export const ResultsDisplay = ({
                 <div className="flex items-center gap-2">
                   <TrendingUp className="h-4 w-4 text-accent" />
                   <span className="text-sm font-medium text-foreground">
-                    Jahressonderzahlung
+                    Jahressonderzahlung (JSZ)
+                    <InfoTooltip text={glossary.jsz} label="Jahressonderzahlung" className="ml-1" />
                     {result.jahressonderzahlungRate !== undefined && (
                       <span className="text-xs text-muted-foreground ml-1">
                         ({formatPercentage(result.jahressonderzahlungRate)} eines Monatsentgelts)
@@ -213,7 +216,8 @@ export const ResultsDisplay = ({
             <li className="flex flex-col gap-1 p-3 rounded-lg bg-accent/10 border border-accent/20">
               <div className="flex justify-between gap-2">
                 <span className="font-medium text-foreground">
-                  4. Jahressonderzahlung ({formatPercentage(result.jahressonderzahlungRate)} × Monatsentgelt)
+                  4. Jahressonderzahlung (JSZ) ({formatPercentage(result.jahressonderzahlungRate)} × Monatsentgelt)
+                  <InfoTooltip text={glossary.jsz} label="Jahressonderzahlung" className="ml-1" />
                 </span>
                 <span className="font-mono font-semibold text-foreground">+ {formatCurrency(result.jahressonderzahlung)}</span>
               </div>
@@ -225,7 +229,8 @@ export const ResultsDisplay = ({
           <li className="flex flex-col gap-1 p-3 rounded-lg bg-muted/40 border border-border">
             <div className="flex justify-between gap-2">
               <span className="font-medium text-foreground">
-                {result.jahressonderzahlung > 0 ? "5" : "4"}. Bruttosumme (Jahr inkl. JSZ)
+                {result.jahressonderzahlung > 0 ? "5" : "4"}. Bruttosumme (Jahr inkl. Jahressonderzahlung (JSZ))
+                <InfoTooltip text={glossary.jsz} label="Jahressonderzahlung" className="ml-1" />
               </span>
               <span className="font-mono font-semibold text-foreground">{formatCurrency(result.totalGrossWithBonus)}</span>
             </div>
@@ -240,6 +245,16 @@ export const ResultsDisplay = ({
                       {line.ceilingMonthly !== null
                         ? `, gedeckelt bei ${formatCurrency(line.ceilingMonthly)}`
                         : ", ohne Deckelung"})
+                      {contributionGlossary[line.key] && (
+                        <InfoTooltip
+                          text={glossary[contributionGlossary[line.key]!]}
+                          label={line.label}
+                          className="ml-1"
+                        />
+                      )}
+                      {line.ceilingMonthly !== null && (
+                        <InfoTooltip text={glossary.ceiling} label="Deckelung" className="ml-1" />
+                      )}
                     </span>
                     <span className="font-mono font-semibold text-foreground">+ {formatCurrency(line.yearlyAmount)}</span>
                   </div>
@@ -261,7 +276,9 @@ export const ResultsDisplay = ({
                   <span className="font-mono font-semibold text-foreground">+ {formatCurrency(result.employerShare)}</span>
                 </div>
                 <span className="text-xs text-muted-foreground">
-                  Beitragsbemessungsgrenzen 2026: RV/ALV {formatCurrency(8450)} · KV/PV {formatCurrency(5812.5)} (monatlich).
+                  Beitragsbemessungsgrenzen (BBG) 2026
+                  <InfoTooltip text={glossary.bbg} label="Beitragsbemessungsgrenze" className="ml-1" />
+                  : RV/ALV {formatCurrency(8450)} · KV/PV {formatCurrency(5812.5)} (monatlich).
                 </span>
               </li>
             </>

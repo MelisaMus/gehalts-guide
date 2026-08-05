@@ -5,6 +5,8 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { ChevronDown, Settings2 } from "lucide-react";
 import { AdditionalCostRates, CostMode, VBL_NOTE, BG_NOTE, U1_NOTE } from "@/utils/calculations";
+import { InfoTooltip } from "./InfoTooltip";
+import { glossary, GlossaryKey } from "@/lib/glossary";
 
 interface CostModeSettingsProps {
   mode: CostMode;
@@ -20,6 +22,7 @@ const RateField = ({
   onChange,
   hint,
   basis,
+  info,
 }: {
   id: string;
   label: string;
@@ -27,10 +30,12 @@ const RateField = ({
   onChange: (v: number) => void;
   hint?: string;
   basis: string;
+  info?: GlossaryKey;
 }) => (
   <div className="space-y-1.5">
     <Label htmlFor={id} className="text-sm font-medium text-foreground">
       {label}
+      {info && <InfoTooltip text={glossary[info]} label={label} className="ml-1" />}
     </Label>
     <div className="flex items-center gap-2">
       <Input
@@ -55,6 +60,7 @@ export const CostModeSettings = ({ mode, onModeChange, rates, onRatesChange }: C
 
   return (
     <div className="space-y-4">
+      <p className="text-xs text-muted-foreground leading-relaxed">{glossary.modeSwitch}</p>
       <Tabs value={mode} onValueChange={(v) => onModeChange(v as CostMode)}>
         <TabsList className="grid w-full grid-cols-1 sm:grid-cols-2 h-auto">
           <TabsTrigger value="statutory" className="whitespace-normal text-xs sm:text-sm py-2">
@@ -84,6 +90,7 @@ export const CostModeSettings = ({ mode, onModeChange, rates, onRatesChange }: C
             <RateField
               id="rate-vbl"
               label="VBL-Umlage"
+              info="vbl"
               value={rates.vbl}
               onChange={(v) => set({ vbl: v })}
               basis="Bemessungsbasis: volles Monatsbrutto (nicht gedeckelt)"
@@ -92,6 +99,7 @@ export const CostModeSettings = ({ mode, onModeChange, rates, onRatesChange }: C
             <RateField
               id="rate-bg"
               label="Berufsgenossenschaft"
+              info="bg"
               value={rates.bg}
               onChange={(v) => set({ bg: v })}
               basis="Bemessungsbasis: volles Monatsbrutto (nicht gedeckelt)"
@@ -100,6 +108,7 @@ export const CostModeSettings = ({ mode, onModeChange, rates, onRatesChange }: C
             <RateField
               id="rate-u2"
               label="Umlage U2 (Mutterschaft)"
+              info="u2"
               value={rates.u2}
               onChange={(v) => set({ u2: v })}
               basis="Bemessungsbasis: gedeckelt wie KV/PV"
@@ -107,6 +116,7 @@ export const CostModeSettings = ({ mode, onModeChange, rates, onRatesChange }: C
             <RateField
               id="rate-insolvenz"
               label="Insolvenzgeldumlage"
+              info="insolvenzgeld"
               value={rates.insolvenzgeld}
               onChange={(v) => set({ insolvenzgeld: v })}
               basis="Bemessungsbasis: gedeckelt wie KV/PV"

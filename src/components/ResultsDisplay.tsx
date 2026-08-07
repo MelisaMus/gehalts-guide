@@ -446,7 +446,7 @@ export const ResultsDisplay = ({
           {" "}({formatCurrency(result.employerShare)} pro Jahr) – Modus{" "}
           {isFull ? "„Vollständige Personalzusatzkosten“" : "„Gesetzliche Sozialversicherung“"}.
         </p>
-        {result.employerShareBreakdown ? (
+        {result.employerShareBreakdown && (
           <ul className="list-disc list-inside space-y-1 ml-2">
             {result.employerShareBreakdown.map((line) => (
               <li key={line.key}>
@@ -460,11 +460,6 @@ export const ResultsDisplay = ({
               </li>
             ))}
           </ul>
-        ) : (
-          <p>
-            TV-L: tarifliche SV-Pauschale von {formatPercentage(result.employerShareRate * 100)} auf die Bruttosumme
-            inkl. Jahressonderzahlung.
-          </p>
         )}
         <p className="mt-2">
           {isFull

@@ -27,9 +27,7 @@ Ein modernes Web-Tool zur Berechnung der vollständigen Arbeitgeberkosten für d
 - **Zwei Berechnungsmodi** – Wahl zwischen:
   - **Gesetzliche Sozialversicherung** (RV, ALV, KV, PV, gedeckelt nach BBG)
   - **Vollständige Personalzusatzkosten** zusätzlich inkl. VBL, Berufsgenossenschaft, U2, Insolvenzgeldumlage und optional U1 (alle Sätze editierbar)
-- **Arbeitgeberanteil**
-  - TV-L: Pauschaler Arbeitgeberanteil von 28 %
-  - TV-Ärzte: Getrennte Berechnung der Sozialversicherungszweige mit geltenden Beitragsbemessungsgrenzen (BBG) für 2026
+- **Arbeitgeberanteil** – Für **beide** Tarifarten (TV-L und TV-Ärzte) identisch: getrennte Berechnung der Sozialversicherungszweige (RV, ALV, KV, PV) mit den geltenden Beitragsbemessungsgrenzen (BBG) 2026 (RV/ALV 8.450 €/Monat, KV/PV 5.812,50 €/Monat). Die frühere 28 %-Pauschale für TV-L entfällt.
 - **DFG-Vergleich** – Abgleich der Kosten gegen die aktuellen DFG-Personalmittelsätze (Vordruck 60.12).
 - **Kostenprognose** – 2–4 Jahre Prognose mit einer durchschnittlichen jährlichen Tarifsteigerung, jeweils im gewählten Berechnungsmodus.
 - **Szenario-Rechner** – Füge mehrere Positionen (Mitarbeitende/Ärzte) hinzu und summiere die Gesamtkosten. Export der Szenarien als CSV oder PDF.

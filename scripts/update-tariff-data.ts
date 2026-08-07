@@ -268,24 +268,21 @@ function buildEmployerShareBlock(config: Config): string {
   const aerzte = Object.entries(config.employerShareAerzte)
     .map(
       ([grade, rate]) =>
-        `  "${grade}": ${rate}, // ${grade.replace("AE", "Ä")}: ${(rate * 100).toFixed(0)}%`,
+        `//   ${grade}: ${rate}, // ${grade.replace("AE", "Ä")}: ${(rate * 100).toFixed(0)}%`,
     )
     .join("\n");
   return `// Wird von scripts/update-tariff-data.ts aus scripts/tariff-config.json geschrieben.
 // Config-Version: ${config.configVersion} (Stand: ${config.lastUpdated}).
-// Employer's share includes:
-// - Pension insurance (Rentenversicherung)
-// - Health insurance (Krankenversicherung)
-// - Unemployment insurance (Arbeitslosenversicherung)
-// - Care insurance (Pflegeversicherung)
-// - Accident insurance (Unfallversicherung)
-// Total: ${(config.employerShareTvl * 100).toFixed(0)}% for TV-L
-const EMPLOYER_SHARE_RATE_TVL = ${config.employerShareTvl};
-
-// Lohnnebenkosten (LNK) for TV-Ärzte - grade-specific rates
-const EMPLOYER_SHARE_RATE_AERZTE: Record<string, number> = {
+//
+// DEAKTIVIERTER FALLBACK (nur noch als Rückvergleichs-Referenz):
+// Früher wurde für TV-L eine SV-Pauschale von ${(config.employerShareTvl * 100).toFixed(0)} % auf das volle Jahresbrutto
+// und für TV-Ärzte grade-spezifische Pauschalsätze verwendet. Beides ist fachlich
+// ungenau, weil die Beitragsbemessungsgrenzen (BBG) unberücksichtigt blieben.
+// Seitdem gilt für BEIDE Tarifarten die BBG-gedeckelte Berechnung je SV-Zweig.
+// export const LEGACY_EMPLOYER_SHARE_RATE_TVL = ${config.employerShareTvl};
+// export const LEGACY_EMPLOYER_SHARE_RATE_AERZTE = {
 ${aerzte}
-};`;
+// };`;
 }
 
 function updateJszInTariffData(source: string, jsz: Record<string, number>) {

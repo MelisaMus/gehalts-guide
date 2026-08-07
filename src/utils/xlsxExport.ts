@@ -223,7 +223,7 @@ export const exportResultsToXlsx = async ({
                 `${l.label}: ${(l.rate * 100).toFixed(2)} % ${l.ceilingMonthly === null ? "(ungedeckelt)" : "(gedeckelt auf BBG)"}`,
             )
             .join(" · ")
-        : "TV-L: pauschal 28 % Sozialversicherung (Renten-, Kranken-, Arbeitslosen-, Pflege-, Unfallversicherung).",
+        : "Einheitliche, BBG-gedeckelte Berechnung je Sozialversicherungszweig (Renten-, Arbeitslosen-, Kranken-, Pflegeversicherung) – identisch für TV-L und TV-Ärzte.",
     ],
     ...(result.costMode === "full"
       ? ([

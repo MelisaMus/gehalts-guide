@@ -256,7 +256,7 @@ export const calculatePersonnelCosts = (
     totalGrossWithBonus,
     employerShare,
     employerShareRate: effectiveEmployerShareRate,
-    employerShareBreakdown: contributions?.lines,
+    employerShareBreakdown: contributions.lines,
     costMode,
     additionalRates,
     employerShareLabel:

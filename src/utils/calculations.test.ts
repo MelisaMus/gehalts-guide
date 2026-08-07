@@ -150,10 +150,10 @@ describe("TV-Ärzte Berechnung", () => {
     expect(r.employerShare).toBeCloseTo(expectedEmployerYearly(entry.stufe2 * 0.5), 2);
   });
 
-  it("TV-L behält die tarifliche Pauschale (28%) ohne Deckelung", () => {
+  it("TV-L verwendet dieselbe gedeckelte Berechnung wie TV-Ärzte", () => {
     const r = calculatePersonnelCosts("TVL", 2026, "E13", 3, 100)!;
-    expect(r.employerShareRate).toBe(0.28);
-    expect(r.employerShareBreakdown).toBeUndefined();
+    expect(r.employerShareBreakdown).toHaveLength(4);
+    expect(r.employerShareRate).toBeLessThan(0.28);
   });
 });
 
@@ -249,10 +249,9 @@ describe("Berechnungsmodus: vollständige Personalzusatzkosten", () => {
     expect(bg.yearlyAmount).toBe(0);
   });
 
-  it("TV-L im Vollmodus rechnet itemisiert statt mit der 28 %-Pauschale", () => {
+  it("TV-L rechnet in beiden Modi itemisiert", () => {
     const statutory = calculatePersonnelCosts("TVL", 2026, "E13", 3, 100)!;
-    expect(statutory.employerShareRate).toBe(0.28);
-    expect(statutory.employerShareBreakdown).toBeUndefined();
+    expect(statutory.employerShareBreakdown).toHaveLength(4);
 
     const full = calculatePersonnelCosts("TVL", 2026, "E13", 3, 100, "full")!;
     expect(full.employerShareBreakdown).toHaveLength(8);

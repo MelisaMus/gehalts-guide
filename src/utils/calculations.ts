@@ -87,22 +87,16 @@ export interface CalculationResult {
 // @generated:employer-share-start
 // Wird von scripts/update-tariff-data.ts aus scripts/tariff-config.json geschrieben.
 // Config-Version: 1.0.0 (Stand: 2026-07-29).
-// Employer's share includes:
-// - Pension insurance (Rentenversicherung)
-// - Health insurance (Krankenversicherung)
-// - Unemployment insurance (Arbeitslosenversicherung)
-// - Care insurance (Pflegeversicherung)
-// - Accident insurance (Unfallversicherung)
-// Total: 28% for TV-L
-const EMPLOYER_SHARE_RATE_TVL = 0.28;
-
-// Lohnnebenkosten (LNK) for TV-Ärzte - grade-specific rates
-const EMPLOYER_SHARE_RATE_AERZTE: Record<string, number> = {
-  "AE1": 0.26, // Ä1: 26%
-  "AE2": 0.24, // Ä2: 24%
-  "AE3": 0.22, // Ä3: 22%
-  "AE4": 0.21, // Ä4: 21%
-};
+//
+// DEAKTIVIERTER FALLBACK (nur noch als Rückvergleichs-Referenz):
+// Früher wurde für TV-L eine SV-Pauschale von 28 % auf das volle Jahresbrutto
+// und für TV-Ärzte grade-spezifische Pauschalsätze verwendet. Beides ist fachlich
+// ungenau, weil die Beitragsbemessungsgrenzen (BBG) unberücksichtigt blieben.
+// Seitdem gilt für BEIDE Tarifarten die BBG-gedeckelte Berechnung je SV-Zweig.
+// export const LEGACY_EMPLOYER_SHARE_RATE_TVL = 0.28;
+// export const LEGACY_EMPLOYER_SHARE_RATE_AERZTE = {
+//   AE1: 0.26, AE2: 0.24, AE3: 0.22, AE4: 0.21,
+// };
 // @generated:employer-share-end
 
 // ---------------------------------------------------------------------------
@@ -185,14 +179,6 @@ export const calculateEmployerContributions = (
   return { lines, monthlyTotal, yearlyTotal: monthlyTotal * 12 };
 };
 
-// Helper function to get employer share rate
-const getEmployerShareRate = (tariffType: TariffType, grade: string): number => {
-  if (tariffType === "AERZTE") {
-    return EMPLOYER_SHARE_RATE_AERZTE[grade] || EMPLOYER_SHARE_RATE_TVL;
-  }
-  return EMPLOYER_SHARE_RATE_TVL;
-};
-
 export const calculatePersonnelCosts = (
   tariffType: TariffType,
   year: number,
@@ -225,23 +211,12 @@ export const calculatePersonnelCosts = (
   // Total gross including Jahressonderzahlung
   const totalGrossWithBonus = yearlyGross + jahressonderzahlung;
 
-  // Get employer share rate based on tariff type and grade
-  const employerShareRate = getEmployerShareRate(tariffType, grade);
-
-  // TV-Ärzte: exakte, nach SV-Zweigen getrennte und auf die BBG gedeckelte Berechnung.
-  // TV-L: weiterhin die tarifliche SV-Pauschale auf das Gesamtbrutto.
-  // Im Modus "full" wird auch für TV-L itemisiert gerechnet, damit die
-  // Zusatzposten nicht doppelt zur 28 %-Pauschale addiert werden.
-  const useCappedCalculation = tariffType === "AERZTE" || costMode === "full";
-  const contributions = useCappedCalculation
-    ? calculateEmployerContributions(monthlyGross, costMode, additionalRates)
-    : null;
-  const employerShare = contributions
-    ? contributions.yearlyTotal
-    : totalGrossWithBonus * employerShareRate;
-  const effectiveEmployerShareRate = contributions
-    ? employerShare / totalGrossWithBonus
-    : employerShareRate;
+  // Einheitliche Berechnung für BEIDE Tarifarten (TV-L und TV-Ärzte):
+  // je SV-Zweig getrennt und auf die jeweilige BBG gedeckelt. Im Modus "full"
+  // kommen VBL, Berufsgenossenschaft, U2, Insolvenzgeldumlage (und optional U1) hinzu.
+  const contributions = calculateEmployerContributions(monthlyGross, costMode, additionalRates);
+  const employerShare = contributions.yearlyTotal;
+  const effectiveEmployerShareRate = employerShare / totalGrossWithBonus;
 
   // Total personnel cost
   const totalPersonnelCost = totalGrossWithBonus + employerShare;

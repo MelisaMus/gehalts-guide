@@ -1,6 +1,6 @@
 # GehaltsGuide – Digitaler Personalkostenrechner
 
-Ein modernes Web-Tool zur Berechnung der Personalkosten für deutsche Tarifverträge im öffentlichen Dienst. Die Anwendung berechnet vollständige Arbeitgeberkosten inklusive Jahressonderzahlung und Arbeitgeberanteil, vergleicht diese mit DFG-Personalmittelsätzen und bietet Szenario-Rechnungen für mehrere Mitarbeitende.
+Ein modernes Web-Tool zur Berechnung der vollständigen Arbeitgeberkosten für deutsche Tarifverträge im öffentlichen Dienst. Die Anwendung deckt die Tarifverträge **TV-L** und **TV-Ärzte (Unikliniken)** für das Jahr **2026** ab und bietet sowohl Einzel- als auch Szenario-Rechnungen für mehrere Mitarbeitende.
 
 **Live-Version:** https://gehalts-guide.lovable.app
 
@@ -23,14 +23,21 @@ Ein modernes Web-Tool zur Berechnung der Personalkosten für deutsche Tarifvertr
 ## Funktionen
 
 - **Einzelberechnung** – Wähle Tarif (TV-L oder TV-Ärzte), Entgeltgruppe, Stufe und Beschäftigungsumfang (FTE). Das Ergebnis zeigt Monats-, Jahres- und volle Arbeitgeberkosten.
-- **Jahressonderzahlung (JSZ)** – TV-L-Berechnungen berücksichtigen die für 2021/2026 eingefrorenen JSZ-Sätze mit Quellenangabe.
-- **Arbeitgeberanteil** – TV-L: pauschaler Arbeitgeberanteil; TV-Ärzte: stufenspezifische Lohnnebenkosten.
+- **Jahressonderzahlung (JSZ)** – TV-L-Berechnungen berücksichtigen die § 20 TV-L Sonderzahlung (auf Stand 2018 eingefroren, effektive Sätze bezogen auf Tabelle 2021) mit Quellenangabe.
+- **Zwei Berechnungsmodi** – Wahl zwischen:
+  - **Gesetzliche Sozialversicherung** (RV, ALV, KV, PV, gedeckelt nach BBG)
+  - **Vollständige Personalzusatzkosten** zusätzlich inkl. VBL, Berufsgenossenschaft, U2, Insolvenzgeldumlage und optional U1 (alle Sätze editierbar)
+- **Arbeitgeberanteil**
+  - TV-L: Pauschaler Arbeitgeberanteil von 28 %
+  - TV-Ärzte: Getrennte Berechnung der Sozialversicherungszweige mit geltenden Beitragsbemessungsgrenzen (BBG) für 2026
 - **DFG-Vergleich** – Abgleich der Kosten gegen die aktuellen DFG-Personalmittelsätze (Vordruck 60.12).
-- **Kostenprognose** – 2–4 Jahre Prognose mit einer durchschnittlichen jährlichen Tarifsteigerung.
-- **Szenario-Rechner** – Füge mehrere Positionen (Mitarbeitende/Ärzte) hinzu und summiere die Gesamtkosten.
-- **Exporte** – Ergebnisse als PDF, CSV oder XLSX (Excel) mit Rechenschritten, Tabellenwerten und Quellen herunterladen.
+- **Kostenprognose** – 2–4 Jahre Prognose mit einer durchschnittlichen jährlichen Tarifsteigerung, jeweils im gewählten Berechnungsmodus.
+- **Szenario-Rechner** – Füge mehrere Positionen (Mitarbeitende/Ärzte) hinzu und summiere die Gesamtkosten. Export der Szenarien als CSV oder PDF.
+- **Exporte** – Einzelergebnisse als PDF, CSV oder XLSX (Excel) mit vollständigen Rechenschritten, Tabellenwerten und Quellen.
+- **Erklärhilfen** – Info-Tooltips zu Fachbegriffen wie JSZ, BBG, VBL, Berufsgenossenschaft, U2 und Insolvenzgeldumlage für fachfremde Nutzer:innen.
 - **PWA** – Installierbar als Progressive Web App auf Android und iOS.
 - **Android-Build** – Unterstützung für Capacitor, um eine native Android-App für den Google Play Store zu erzeugen.
+- **Impressum & Datenschutz** – Eingebettete `/legal`-Seite mit Impressum und Datenschutzerklärung.
 
 ---
 
@@ -40,13 +47,14 @@ Die Tarifdaten werden aus offiziellen Quellen zusammengetragen und über `script
 
 | Komponente | Quelle |
 | --- | --- |
-| TV-L Entgelttabelle | https://oeffentlicher-dienst.info/c/t/rechner/tv-l/ |
-| TV-Ärzte Entgelttabelle (Unikliniken) | https://oeffentlicher-dienst.info/c/t/rechner/aerzte/unikliniken/ |
-| Jahressonderzahlung TV-L | https://oeffentlicher-dienst.info/c/t/rechner/tv-l/jsz/ |
-| Arbeitgeberanteil / Lohnnebenkosten | https://oeffentlicher-dienst.info/c/t/rechner/tv-l/lnkd/ |
+| TV-L Entgelttabelle 2026 | https://oeffentlicher-dienst.info/c/t/rechner/tv-l/tr/2025?id=tv-l-2026 |
+| TV-Ärzte Entgelttabelle (Unikliniken) 2026 | https://oeffentlicher-dienst.info/c/t/rechner/aerzte/uniklinik?id=tv-aerzte-2026 |
+| Jahressonderzahlung TV-L | https://oeffentlicher-dienst.info/tv-l/allg/jsz.html |
+| Arbeitgeberanteil / Lohnnebenkosten TV-L | https://oeffentlicher-dienst.info/lohnnebenkosten/ |
+| Sozialversicherungs-Rechengrößen 2026 (BBG) | https://www.bmas.de/DE/Service/Gesetze-und-Gesetzesvorhaben/sozialversicherungsrechengroessenverordnung-2026.html |
 | DFG Personalmittelsätze | https://www.dfg.de/foerderung/formulare/60_12/ |
 
-Alle verwendeten Tabellenwerte und Quellen werden im Ergebnis und in den Exporten direkt mit ausgegeben.
+Alle verwendeten Tabellenwerte, Gültigkeitszeiträume und Quellen werden im Ergebnis, in den Exporten und in der UI direkt mit ausgegeben.
 
 ---
 
@@ -57,8 +65,8 @@ Alle verwendeten Tabellenwerte und Quellen werden im Ergebnis und in den Exporte
 - **Styling:** Tailwind CSS v3
 - **UI-Komponenten:** shadcn/ui
 - **Mobile:** Capacitor (Android)
-- **Tests:** Vitest
-- **Exporte:** jsPDF, ExcelJS
+- **Tests:** Vitest, @testing-library/react
+- **Exporte:** jsPDF, jspdf-autotable, ExcelJS
 - **State & UI:** React Hooks, Tailwind-Varianten
 
 ---
@@ -73,12 +81,12 @@ Alle verwendeten Tabellenwerte und Quellen werden im Ergebnis und in den Exporte
 │   ├── tariff-config.json      # Zentrale Quelle der Wahrheit für Tarifdaten
 │   └── update-tariff-data.ts   # Patcht Tarifdaten und Arbeitgeberanteile
 ├── src/
-│   ├── components/             # React-Komponenten (Rechner, Ergebnis, Szenario)
+│   ├── components/             # React-Komponenten (Rechner, Ergebnis, Szenario, Einstellungen, Tooltips)
 │   ├── data/                   # Tarif- und DFG-Daten
 │   ├── pages/                  # Seiten (Index, Impressum, 404)
 │   ├── utils/                  # Berechnungslogik, Exporte, Tests
 │   ├── hooks/                  # Custom Hooks
-│   ├── lib/                    # Hilfsfunktionen
+│   ├── lib/                    # Hilfsfunktionen und Glossar
 │   ├── App.tsx                 # Routing
 │   ├── main.tsx                # App-Einstieg
 │   └── index.css               # Globale Styles / Design-Tokens
@@ -160,9 +168,10 @@ npm run test
 
 - TV-L Jahressonderzahlung (JSZ) für alle relevanten Gruppen und Jahre
 - FTE-Skalierung und Arbeitgeberanteile
-- TV-Ärzte stufenspezifische Lohnnebenkosten
-- Quellenangaben in den Berechnungsergebnissen
-- Versionierung der Tarifdaten
+- TV-Ärzte gedeckelte Sozialversicherungsbeiträge (BBG 2026)
+- Vollständige Personalzusatzkosten (VBL, BG, U2, Insolvenzgeld, U1) und deren Deckelung
+- Quellenangaben und Versionierung in den Berechnungsergebnissen
+- Kostenprognose über mehrere Jahre
 
 ---
 

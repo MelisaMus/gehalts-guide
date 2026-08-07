@@ -333,6 +333,16 @@ export const ScenarioView = () => {
       </Card>
 
       <Card className="p-6 shadow-[var(--shadow-elevated)] border-2">
+        <h3 className="text-lg font-bold text-foreground mb-4">Berechnungsmodus</h3>
+        <CostModeSettings
+          mode={costMode}
+          onModeChange={setCostMode}
+          rates={additionalRates}
+          onRatesChange={setAdditionalRates}
+        />
+      </Card>
+
+      <Card className="p-6 shadow-[var(--shadow-elevated)] border-2">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <h3 className="text-lg font-bold text-foreground">Übersicht & Summe</h3>
           <div className="flex gap-2">
@@ -360,7 +370,9 @@ export const ScenarioView = () => {
                 <TableHead className="text-right">VZÄ</TableHead>
                 <TableHead className="text-right">Anzahl</TableHead>
                 <TableHead className="text-right">Brutto (Jahr)</TableHead>
-                <TableHead className="text-right">AG-Anteil</TableHead>
+                <TableHead className="text-right">
+                  {costMode === "full" ? "Personalzusatzkosten" : "AG-Anteil"}
+                </TableHead>
                 <TableHead className="text-right">Gesamt</TableHead>
               </TableRow>
             </TableHeader>
@@ -403,7 +415,9 @@ export const ScenarioView = () => {
             <p className="text-xl font-bold text-foreground">{formatEUR(totals.gross)}</p>
           </div>
           <div className="p-4 rounded-lg border-2 border-border bg-card">
-            <p className="text-xs text-muted-foreground">Arbeitgeberanteil p.a.</p>
+            <p className="text-xs text-muted-foreground">
+              {costMode === "full" ? "Personalzusatzkosten p.a." : "Arbeitgeberanteil p.a."}
+            </p>
             <p className="text-xl font-bold text-foreground">{formatEUR(totals.employer)}</p>
           </div>
           <div className="p-4 rounded-lg border-2 border-primary bg-primary/5">

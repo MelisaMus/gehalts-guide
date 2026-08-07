@@ -24,7 +24,13 @@ import {
   getTariffData,
   TariffType,
 } from "@/data/tariffData";
-import { calculatePersonnelCosts } from "@/utils/calculations";
+import {
+  calculatePersonnelCosts,
+  DEFAULT_ADDITIONAL_COST_RATES,
+  type AdditionalCostRates,
+  type CostMode,
+} from "@/utils/calculations";
+import { CostModeSettings } from "./CostModeSettings";
 import {
   exportScenarioToCsv,
   exportScenarioToPdf,
@@ -82,6 +88,10 @@ const makePerson = (): ScenarioPerson => {
 
 export const ScenarioView = () => {
   const [people, setPeople] = useState<ScenarioPerson[]>([makePerson()]);
+  const [costMode, setCostMode] = useState<CostMode>("statutory");
+  const [additionalRates, setAdditionalRates] = useState<AdditionalCostRates>(
+    DEFAULT_ADDITIONAL_COST_RATES
+  );
   const years = getAvailableYears();
 
   const update = (id: string, patch: Partial<ScenarioPerson>) => {
@@ -115,7 +125,9 @@ export const ScenarioView = () => {
           p.year,
           p.grade,
           p.stufe,
-          p.fte
+          p.fte,
+          costMode,
+          additionalRates
         );
         return {
           person: p,
@@ -125,7 +137,7 @@ export const ScenarioView = () => {
           employerForCount: r ? r.employerShare * p.count : 0,
         };
       }),
-    [people]
+    [people, costMode, additionalRates]
   );
 
   const totals = rows.reduce(

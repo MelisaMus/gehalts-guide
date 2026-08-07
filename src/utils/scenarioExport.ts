@@ -242,9 +242,18 @@ export const exportScenarioToPdf = (people: ScenarioPersonExport[]) => {
       ]);
     }
     rows.push([`${step++}.`, "Bruttosumme (Jahr inkl. JSZ)", formatCurrency(r.totalGrossWithBonus)]);
+    if (r.employerShareBreakdown?.length) {
+      r.employerShareBreakdown.forEach((l) => {
+        rows.push([
+          `${step++}.`,
+          `${l.label} (${formatPercentage(l.rate * 100)}${l.capped ? ", gedeckelt" : ""} x ${formatCurrency(l.baseMonthly)} x 12)`,
+          `+ ${formatCurrency(l.yearlyAmount)}`,
+        ]);
+      });
+    }
     rows.push([
       `${step++}.`,
-      `Arbeitgeberanteil (${formatPercentage(r.employerShareRate * 100)} x Bruttosumme)`,
+      `${r.employerShareLabel} gesamt (${formatPercentage(r.employerShareRate * 100)} der Bruttosumme)`,
       `+ ${formatCurrency(r.employerShare)}`,
     ]);
     rows.push(["=", "Gesamtkosten pro Person (jaehrlich)", formatCurrency(r.totalPersonnelCost)]);

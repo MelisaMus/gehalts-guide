@@ -41,17 +41,67 @@ describe("TV-L Jahressonderzahlung (Tabellenwerte 2021)", () => {
     expect(half.jahressonderzahlung).toBeCloseTo(full.jahressonderzahlung / 2, 2);
   });
 
-  it("Gesamtberechnung E13 Stufe 3 (100% FTE) enthält JSZ und 28% Arbeitgeberanteil", () => {
+  it("Gesamtberechnung E13 Stufe 3 (100% FTE) enthält JSZ und gedeckelten Arbeitgeberanteil", () => {
     const entry = getTariffEntry("TVL", 2026, "E13")!;
     const r = calculatePersonnelCosts("TVL", 2026, "E13", 3, 100)!;
     const yearly = entry.stufe3 * 12;
     const jsz = entry.stufe3 * 46.47 / 100;
-    const employer = (yearly + jsz) * 0.28;
+    const employer =
+      (Math.min(entry.stufe3, 8450) * (0.093 + 0.013) + Math.min(entry.stufe3, 5812.5) * (0.0855 + 0.018)) * 12;
     expect(r.yearlyGross).toBeCloseTo(yearly, 2);
     expect(r.jahressonderzahlung).toBeCloseTo(jsz, 2);
-    expect(r.employerShareRate).toBe(0.28);
     expect(r.employerShare).toBeCloseTo(employer, 2);
+    expect(r.employerShareBreakdown).toHaveLength(4);
     expect(r.totalPersonnelCost).toBeCloseTo(yearly + jsz + employer, 2);
+  });
+});
+
+describe("TV-L: einheitliche BBG-gedeckelte Arbeitgeberberechnung", () => {
+  const BBG_RV = 8450;
+  const BBG_KV = 5812.5;
+  const expectedEmployerYearly = (monthly: number) =>
+    (Math.min(monthly, BBG_RV) * (0.093 + 0.013) + Math.min(monthly, BBG_KV) * (0.0855 + 0.018)) * 12;
+
+  it("E9a Stufe 1 liegt unter beiden BBG – keine Deckelung greift", () => {
+    const entry = getTariffEntry("TVL", 2026, "E9a")!;
+    expect(entry.stufe1).toBeLessThan(BBG_KV);
+    const r = calculatePersonnelCosts("TVL", 2026, "E9a", 1, 100)!;
+    expect(r.employerShareBreakdown!.every((l) => l.capped === false)).toBe(true);
+    expect(r.employerShareBreakdown!.every((l) => l.baseMonthly === entry.stufe1)).toBe(true);
+    expect(r.employerShare).toBeCloseTo(expectedEmployerYearly(entry.stufe1), 2);
+  });
+
+  it("E15 oberste Stufe liegt über der BBG KV/PV – Deckelung greift und weicht von der alten 28 %-Pauschale ab", () => {
+    const entry = getTariffEntry("TVL", 2026, "E15")!;
+    const monthly = entry.stufe6 || entry.stufe5;
+    expect(monthly).toBeGreaterThan(BBG_KV);
+    const r = calculatePersonnelCosts("TVL", 2026, "E15", entry.stufe6 ? 6 : 5, 100)!;
+    const kv = r.employerShareBreakdown!.find((l) => l.key === "kv")!;
+    const pv = r.employerShareBreakdown!.find((l) => l.key === "pv")!;
+    expect(kv.capped).toBe(true);
+    expect(kv.baseMonthly).toBe(BBG_KV);
+    expect(pv.baseMonthly).toBe(BBG_KV);
+    expect(r.employerShare).toBeCloseTo(expectedEmployerYearly(monthly), 2);
+    // deutlich niedriger als die frühere Pauschale von 28 % auf die Bruttosumme
+    expect(r.employerShare).toBeLessThan(r.totalGrossWithBonus * 0.28);
+    expect(r.employerShareRate).toBeLessThan(0.28);
+  });
+
+  it("Vollmodus nutzt für TV-L dieselbe Logik wie für TV-Ärzte (8 Posten)", () => {
+    const tvl = calculatePersonnelCosts("TVL", 2026, "E13", 3, 100, "full")!;
+    const aerzte = calculatePersonnelCosts("AERZTE", 2026, "AE2", 2, 100, "full")!;
+    expect(tvl.employerShareBreakdown!.map((l) => l.key)).toEqual(
+      aerzte.employerShareBreakdown!.map((l) => l.key),
+    );
+  });
+
+  it("Prognose nutzt auch für TV-L die gedeckelte Berechnung", () => {
+    const r = calculatePersonnelCosts("TVL", 2026, "E15", 6, 100)!;
+    const f = calculatePersonnelCostForecast(r, 2026, 2);
+    const grossGrowth = r.totalGrossWithBonus * 1.03;
+    // Arbeitgeberanteil wächst wegen Deckelung langsamer als das Brutto
+    expect(f[0].totalPersonnelCost).toBeLessThan(r.totalPersonnelCost * 1.03);
+    expect(f[0].totalPersonnelCost).toBeGreaterThan(grossGrowth);
   });
 });
 

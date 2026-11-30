@@ -76,6 +76,8 @@ export interface CalculationResult {
   costMode: CostMode;
   additionalRates: AdditionalCostRates;
   employerShareLabel: string;
+  /** Vermögenswirksame Leistungen (AG-Anteil), jährlich */
+  vwl: number;
   totalPersonnelCost: number;
   ftePercentage: number;
   jahressonderzahlungRate?: number;
@@ -217,6 +219,11 @@ export const formatContributionBasis = (line: EmployerContributionLine, withJsz 
 export const grossSumLabel = (r: CalculationResult): string =>
   r.jahressonderzahlungRate !== undefined ? "Bruttosumme (Jahr inkl. JSZ)" : "Jahresbrutto";
 
+/** VL-Arbeitgeberanteil je Monat bei Vollzeit (scripts/tariff-config.json) */
+export const VWL_MONTHLY_FULL_TIME: number = tariffConfig.vermoegenswirksameLeistungen.employerMonthlyFullTime;
+export const vwlStepLabel = (fte: number) =>
+  `Vermögenswirksame Leistungen (AG-Anteil, ${fmtDe(VWL_MONTHLY_FULL_TIME)} €/Monat × ${fmtDe(fte / 100)} VZÄ × 12)`;
+
 export const JSZ_AERZTE_LABEL = "Jahressonderzahlung: entfällt (§ 20 TV-Ärzte)";
 export const VERSORGUNGSWERK_NOTE =
   "Bei Befreiung von der gesetzlichen Rentenversicherung zugunsten eines berufsständischen Versorgungswerks wird der Arbeitgeberanteil in gleicher Höhe an das Versorgungswerk gezahlt.";
@@ -262,7 +269,9 @@ export const calculatePersonnelCosts = (
   const effectiveEmployerShareRate = employerShare / totalGrossWithBonus;
 
   // Total personnel cost
-  const totalPersonnelCost = roundCent(totalGrossWithBonus + employerShare);
+  // Vermögenswirksame Leistungen (AG-Anteil) × VZÄ, jährlich
+  const vwl = roundCent(VWL_MONTHLY_FULL_TIME * fteMultiplier * 12);
+  const totalPersonnelCost = roundCent(totalGrossWithBonus + employerShare + vwl);
 
   // Source metadata for this calculation
   const yearSources = getTariffSources(year);
@@ -304,6 +313,7 @@ export const calculatePersonnelCosts = (
     additionalRates,
     employerShareLabel:
       costMode === "full" ? "Personalzusatzkosten gesamt" : "Arbeitgeberanteil Sozialversicherung",
+    vwl,
     totalPersonnelCost,
     ftePercentage,
     dfgRate,

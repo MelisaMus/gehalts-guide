@@ -10,6 +10,7 @@ import { CalculationResult, formatCurrency } from "@/utils/calculations";
 import { calculateProjectForecast, DEFAULT_FORECAST_INCREASE, ForecastRow, monthIndex, VWL_MONTHLY_FULL_TIME } from "@/utils/forecast";
 import type { TariffType } from "@/data/tariffData";
 import { TrendingUp, Wallet } from "lucide-react";
+import { InfoTooltip } from "@/components/InfoTooltip";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from "recharts";
 
 interface PersonnelCostForecastProps {
@@ -56,67 +57,73 @@ export const PersonnelCostForecast = ({ result, currentYear, tariffType, grade, 
   const hasDfg = forecast?.total.dfg !== null && forecast?.total.dfg !== undefined;
 
   const renderTable = (rows: ForecastRow[]) => (
-    <div className="overflow-x-auto">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Zeitraum</TableHead>
-            <TableHead className="text-right">Brutto</TableHead>
-            <TableHead className="text-right">Zusatzkosten</TableHead>
-            <TableHead className="text-right">VL (AG)</TableHead>
-            <TableHead className="text-right">Gesamt</TableHead>
-            <TableHead>Stufe</TableHead>
-            <TableHead>Tabelle</TableHead>
-            {hasDfg && <TableHead className="text-right">DFG-Pauschale</TableHead>}
-            {hasDfg && <TableHead className="text-right">Gegenüber DFG-Pauschale</TableHead>}
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {rows.map((r) => (
-            <TableRow key={r.label}>
-              <TableCell className="whitespace-nowrap">
+    <Table className="text-xs sm:text-sm">
+      <TableHeader>
+        <TableRow>
+          <TableHead className="px-2">Zeitraum</TableHead>
+          <TableHead className="px-2 text-right hidden sm:table-cell">Brutto</TableHead>
+          <TableHead className="px-2 text-right hidden sm:table-cell">Zusatzkosten</TableHead>
+          <TableHead className="px-2 text-right">Gesamt</TableHead>
+          <TableHead className="px-2 hidden sm:table-cell">Stufe</TableHead>
+          {hasDfg && <TableHead className="px-2 text-right">Unter-/Über&shy;deckung DFG</TableHead>}
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {rows.map((r) => (
+          <TableRow key={r.label}>
+            <TableCell className="px-2 align-top">
+              <div className="whitespace-nowrap font-medium">
                 {r.label}
                 {r.months < 12 && <span className="text-xs text-muted-foreground ml-1">({r.months} Mon.)</span>}
-              </TableCell>
-              <TableCell className="text-right font-mono whitespace-nowrap">{formatCurrency(r.gross)}</TableCell>
-              <TableCell className="text-right font-mono whitespace-nowrap">{formatCurrency(r.employerCosts)}</TableCell>
-              <TableCell className="text-right font-mono whitespace-nowrap">{formatCurrency(r.vwl)}</TableCell>
-              <TableCell className="text-right font-mono font-semibold whitespace-nowrap">{formatCurrency(r.total)}</TableCell>
-              <TableCell className="whitespace-nowrap">{r.stufen.join(" → ")}</TableCell>
-              <TableCell>
-                <div className="flex flex-wrap gap-1">
-                  <Badge variant={r.hasForecastTable ? "destructive" : "secondary"}>
-                    {r.hasForecastTable ? "Prognose" : "bekannt"}
+              </div>
+              <div className="flex flex-wrap gap-1 mt-1">
+                <Badge variant={r.hasForecastTable ? "destructive" : "secondary"} className="px-1.5 py-0 text-[10px]">
+                  {r.hasForecastTable ? "Prognose" : "Tabelle bekannt"}
+                </Badge>
+                {r.hasForecastBbg && (
+                  <Badge variant="outline" className="px-1.5 py-0 text-[10px]">
+                    BBG Prognose
                   </Badge>
-                  {r.hasForecastBbg && <Badge variant="outline">BBG Prognose</Badge>}
-                </div>
-              </TableCell>
-              {hasDfg && <DfgRateCell row={r} />}
-              {hasDfg && <DfgCell value={r.dfgDifference} />}
-            </TableRow>
-          ))}
-        </TableBody>
-        {forecast && (
-          <TableFooter>
-            <TableRow>
-              <TableCell className="font-semibold">Gesamte Laufzeit ({forecast.total.months} Mon.)</TableCell>
-              <TableCell className="text-right font-mono">{formatCurrency(forecast.total.gross)}</TableCell>
-              <TableCell className="text-right font-mono">{formatCurrency(forecast.total.employerCosts)}</TableCell>
-              <TableCell className="text-right font-mono">{formatCurrency(forecast.total.vwl)}</TableCell>
-              <TableCell className="text-right font-mono font-bold">{formatCurrency(forecast.total.total)}</TableCell>
-              <TableCell>{forecast.total.stufen.join(" → ")}</TableCell>
-              <TableCell />
-              {hasDfg && <DfgRateCell row={forecast.total} />}
-              {hasDfg && <DfgCell value={forecast.total.dfgDifference} />}
-            </TableRow>
-          </TableFooter>
-        )}
-      </Table>
-    </div>
+                )}
+              </div>
+              <div className="sm:hidden text-xs text-muted-foreground mt-1">Stufe <StufeText row={r} /></div>
+            </TableCell>
+            <TableCell className="px-2 align-top text-right font-mono whitespace-nowrap hidden sm:table-cell">{formatCurrency(r.gross)}</TableCell>
+            <ExtraCostCell row={r} />
+            <TableCell className="px-2 align-top text-right font-mono font-semibold sm:whitespace-nowrap">
+              {formatCurrency(r.total)}
+              <div className="sm:hidden text-xs font-normal text-muted-foreground">Brutto {formatCurrency(r.gross)}</div>
+              <div className="sm:hidden text-xs font-normal text-muted-foreground">Zusatz <ExtraCostValue row={r} /></div>
+            </TableCell>
+            <TableCell className="px-2 align-top hidden sm:table-cell"><StufeText row={r} /></TableCell>
+            {hasDfg && <DfgCell row={r} />}
+          </TableRow>
+        ))}
+      </TableBody>
+      {forecast && (
+        <TableFooter>
+          <TableRow>
+            <TableCell className="px-2 align-top font-semibold">
+              Gesamte Laufzeit ({forecast.total.months} Mon.)
+              <div className="sm:hidden text-xs font-normal text-muted-foreground mt-1">Stufe <StufeText row={forecast.total} /></div>
+            </TableCell>
+            <TableCell className="px-2 align-top text-right font-mono whitespace-nowrap hidden sm:table-cell">{formatCurrency(forecast.total.gross)}</TableCell>
+            <ExtraCostCell row={forecast.total} />
+            <TableCell className="px-2 text-right font-mono font-bold sm:whitespace-nowrap">
+              {formatCurrency(forecast.total.total)}
+              <div className="sm:hidden text-xs font-normal text-muted-foreground">Brutto {formatCurrency(forecast.total.gross)}</div>
+              <div className="sm:hidden text-xs font-normal text-muted-foreground">Zusatz <ExtraCostValue row={forecast.total} /></div>
+            </TableCell>
+            <TableCell className="px-2 align-top hidden sm:table-cell"><StufeText row={forecast.total} /></TableCell>
+            {hasDfg && <DfgCell row={forecast.total} />}
+          </TableRow>
+        </TableFooter>
+      )}
+    </Table>
   );
 
   return (
-    <Card className="p-6 sm:p-8 shadow-lg border bg-gradient-to-br from-primary/5 via-card to-card">
+    <Card className="p-4 sm:p-8 shadow-lg border bg-gradient-to-br from-primary/5 via-card to-card">
       <div className="flex items-center gap-3 mb-6 pb-6 border-b">
         <div className="p-2 rounded-lg bg-primary/10">
           <TrendingUp className="h-6 w-6 text-primary" />
@@ -270,29 +277,67 @@ export const PersonnelCostForecast = ({ result, currentYear, tariffType, grade, 
   );
 };
 
-const DfgRateCell = ({ row }: { row: ForecastRow }) => (
-  <TableCell className="text-right whitespace-nowrap">
-    <div className="font-mono">{row.dfg === null ? "–" : formatCurrency(row.dfg)}</div>
-    {row.dfgPositions.length > 0 && (
-      <div className="text-xs text-muted-foreground">{row.dfgPositions.join(" → ")}</div>
-    )}
-    {!row.dfgPublished && (
-      <Badge variant="outline" className="mt-1">
-        noch nicht veröffentlicht
-      </Badge>
-    )}
-  </TableCell>
-);
+const StufeText = ({ row }: { row: ForecastRow }) => {
+  if (!row.stufeChanges.length) return <span className="whitespace-nowrap">{row.stufen[0]}</span>;
+  let prev = row.stufen[0];
+  return (
+    <div className="space-y-0.5">
+      {row.stufeChanges.map((c) => {
+        const t = `${prev} → ${c.stufe}`;
+        prev = c.stufe;
+        return (
+          <div key={c.from} className="whitespace-nowrap">
+            {t} <span className="text-xs text-muted-foreground">(ab {c.from})</span>
+          </div>
+        );
+      })}
+    </div>
+  );
+};
 
-const DfgCell = ({ value }: { value: number | null }) => (
-  <TableCell className="text-right whitespace-nowrap">
-    {value === null ? (
-      "–"
-    ) : (
-      <>
-        <div className="font-mono font-semibold">{formatCurrency(Math.abs(value))}</div>
-        <div className="text-xs text-muted-foreground">{value < 0 ? "Unterdeckung" : "Überdeckung"}</div>
-      </>
-    )}
-  </TableCell>
-);
+const ExtraCostCell = ({ row }: { row: ForecastRow }) => {
+  return (
+    <TableCell className="px-2 align-top text-right font-mono whitespace-nowrap hidden sm:table-cell">
+      <ExtraCostValue row={row} />
+    </TableCell>
+  );
+};
+
+const ExtraCostValue = ({ row }: { row: ForecastRow }) => {
+  const parts = [
+    ...(row.lines ?? []).map((l) => `${l.label}: ${formatCurrency(l.yearlyAmount)}`),
+    ...(row.lines ? [] : [`Arbeitgeberbeiträge: ${formatCurrency(row.employerCosts)}`]),
+    `Vermögenswirksame Leistungen (AG): ${formatCurrency(row.vwl)}`,
+  ];
+  return (
+    <>
+      {formatCurrency(row.employerCosts + row.vwl)}
+      <InfoTooltip text={parts.join(" · ")} label="Zusatzkosten" className="ml-1" />
+    </>
+  );
+};
+
+const DfgCell = ({ row }: { row: ForecastRow }) => {
+  const value = row.dfgDifference;
+  return (
+    <TableCell className="px-2 align-top text-right">
+      {value === null ? (
+        "–"
+      ) : (
+        <>
+          <div className="font-mono font-semibold sm:whitespace-nowrap">{formatCurrency(Math.abs(value))}</div>
+          <div className="text-xs text-muted-foreground">{value < 0 ? "Unterdeckung" : "Überdeckung"}</div>
+          <div className="text-xs text-muted-foreground sm:whitespace-nowrap">DFG: {formatCurrency(row.dfg!)}</div>
+          {row.dfgPositions.length > 0 && (
+            <div className="text-xs text-muted-foreground">{row.dfgPositions.join(" → ")}</div>
+          )}
+          {!row.dfgPublished && (
+            <Badge variant="outline" className="mt-1 px-1.5 py-0 text-[10px]">
+              noch nicht veröffentlicht
+            </Badge>
+          )}
+        </>
+      )}
+    </TableCell>
+  );
+};

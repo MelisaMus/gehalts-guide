@@ -167,6 +167,8 @@ export interface ForecastRow {
   vwl: number;
   total: number; // Brutto + Zusatzkosten + VL
   stufen: number[];
+  /** Stufenwechsel innerhalb des Zeitraums, z. B. { stufe: 2, from: "01/2027" } */
+  stufeChanges: { stufe: number; from: string }[];
   hasForecastTable: boolean;
   hasForecastBbg: boolean;
   dfg: number | null;
@@ -331,6 +333,9 @@ function buildRow(
     vwl,
     total,
     stufen: [...new Set(ms.map((m) => m.stufe))],
+    stufeChanges: ms
+      .filter((m, i) => i > 0 && m.stufe !== ms[i - 1].stufe)
+      .map((m) => ({ stufe: m.stufe, from: `${String(m.month).padStart(2, "0")}/${m.year}` })),
     hasForecastTable: ms.some((m) => m.isForecastTable),
     hasForecastBbg: o.hasForecastBbg,
     dfg,

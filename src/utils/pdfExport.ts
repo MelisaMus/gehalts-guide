@@ -3,7 +3,7 @@ import autoTable from "jspdf-autotable";
 import { CalculationResult, formatCurrency, formatPercentage, formatContributionBasis } from "./calculations";
 import { getTariffEntry, TariffType } from "@/data/tariffData";
 import { registerPdfFont, PDF_FONT, pct, eur, deDate } from "./pdfFonts";
-import { getSocialContributionConfig, grossSumLabel, JSZ_AERZTE_LABEL, VERSORGUNGSWERK_NOTE } from "./calculations";
+import { getSocialContributionConfig, grossSumLabel, vwlStepLabel, JSZ_AERZTE_LABEL, VERSORGUNGSWERK_NOTE } from "./calculations";
 
 interface ExportContext {
   result: CalculationResult;
@@ -120,6 +120,7 @@ export const exportResultsToPdf = async ({
       `+ ${formatCurrency(result.employerShare)}`,
     ]);
   }
+  steps.push([`${step++}.`, vwlStepLabel(result.ftePercentage), `+ ${formatCurrency(result.vwl)}`]);
   steps.push(["=", "Gesamte Personalkosten (jährlich)", formatCurrency(result.totalPersonnelCost)]);
 
   autoTable(doc, {

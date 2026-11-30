@@ -13,6 +13,7 @@ import {
   CostMode,
   formatContributionBasis,
   JSZ_AERZTE_LABEL,
+  vwlStepLabel,
 } from "@/utils/calculations";
 import { CostModeSettings } from "./CostModeSettings";
 import { InfoTooltip } from "./InfoTooltip";
@@ -311,6 +312,12 @@ export const ResultsDisplay = ({
             </span>
           </li>
           )}
+          <li className="flex flex-col gap-1 p-3 rounded-lg bg-accent/10 border border-accent/20">
+            <div className="flex justify-between gap-2">
+              <span className="font-medium text-foreground">{vwlStepLabel(result.ftePercentage)}</span>
+              <span className="font-mono font-semibold text-foreground">+ {formatCurrency(result.vwl)}</span>
+            </div>
+          </li>
           <li className="flex flex-col gap-1 p-3 rounded-lg bg-primary/15 border-2 border-primary/30">
             <div className="flex justify-between gap-2">
               <span className="font-bold text-foreground">

@@ -68,7 +68,8 @@ describe("Referenzwerte (Vorgabe, Toleranz ±0,01 €)", () => {
     near(lineOf(r, "insolvenzgeld").yearlyAmount, 35.59);
     near(r.employerShare, 16320.05);
     expect(r.employerShareRate * 100).toBeCloseTo(27.51, 1);
-    near(r.totalPersonnelCost, 75644.17);
+    near(r.vwl, 79.8);
+    near(r.totalPersonnelCost, 75644.17 + 79.8); // inkl. VL
   });
 
   it("Test B – TV-L 2026, E13 Stufe 1, 50 %", () => {
@@ -84,7 +85,8 @@ describe("Referenzwerte (Vorgabe, Toleranz ±0,01 €)", () => {
     near(lineOf(r, "u2").yearlyAmount, 88.99);
     near(lineOf(r, "insolvenzgeld").yearlyAmount, 17.8);
     near(r.employerShare, 8160.04);
-    near(r.totalPersonnelCost, 37822.1);
+    near(r.vwl, 39.9);
+    near(r.totalPersonnelCost, 37822.1 + 39.9); // inkl. VL
   });
 
   it("Test C – TV-L 2026, E15 Stufe 6, 100 % (KV/PV gedeckelt, RV nicht)", () => {
@@ -101,7 +103,7 @@ describe("Referenzwerte (Vorgabe, Toleranz ±0,01 €)", () => {
     near(lineOf(r, "insolvenzgeld").yearlyAmount, 58.09);
     near(r.employerShare, 23777.5);
     expect(r.employerShareRate * 100).toBeCloseTo(24.56, 1);
-    near(r.totalPersonnelCost, 120586.82);
+    near(r.totalPersonnelCost, 120586.82 + 79.8); // inkl. VL
     expect(lineOf(r, "kv").capped).toBe(true);
     expect(lineOf(r, "rv").capped).toBe(false);
   });
@@ -156,7 +158,7 @@ describe("TV-Ärzte: gleiche Logik", () => {
     const r = calculatePersonnelCosts("AERZTE", 2026, "AE2", 1, 100, "full")!;
     near(r.totalGrossWithBonus, 91748.64);
     near(r.employerShare, 22919.19);
-    near(r.totalPersonnelCost, 114667.83);
+    near(r.totalPersonnelCost, 114667.83 + 79.8); // inkl. VL
     expect(r.jahressonderzahlung).toBe(0);
   });
 

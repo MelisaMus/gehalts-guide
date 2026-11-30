@@ -1,5 +1,5 @@
 import ExcelJS from "exceljs";
-import { CalculationResult, formatPercentage, grossSumLabel, JSZ_AERZTE_LABEL } from "./calculations";
+import { CalculationResult, formatPercentage, grossSumLabel, JSZ_AERZTE_LABEL, VWL_MONTHLY_FULL_TIME, vwlStepLabel } from "./calculations";
 import { getTariffEntry, TariffType } from "@/data/tariffData";
 
 interface ExportContext {
@@ -80,6 +80,7 @@ export const exportResultsToXlsx = async ({
     [grossSumLabel(result), result.totalGrossWithBonus],
     [`${shareLabel} – effektiver Satz`, `${formatPercentage(result.employerShareRate * 100)}`],
     [`${shareLabel} (Betrag)`, result.employerShare],
+    ["Vermögenswirksame Leistungen (AG-Anteil, jährlich)", result.vwl],
     ["Gesamte Personalkosten (jährlich)", result.totalPersonnelCost],
   ];
   overviewRows.forEach(([k, v]) => {
@@ -144,7 +145,8 @@ export const exportResultsToXlsx = async ({
       amount: result.employerShare,
     });
   }
-  stepRows.push({ n: "=", desc: "Gesamte Personalkosten (jährlich)", formula: `Bruttosumme + ${shareLabel}`, amount: result.totalPersonnelCost });
+  stepRows.push({ n: n++, desc: vwlStepLabel(result.ftePercentage), formula: `${VWL_MONTHLY_FULL_TIME} × ${result.ftePercentage / 100} × 12`, amount: result.vwl });
+  stepRows.push({ n: "=", desc: "Gesamte Personalkosten (jährlich)", formula: `Bruttosumme + ${shareLabel} + VL`, amount: result.totalPersonnelCost });
   stepRows.forEach((r) => {
     const row = steps.addRow(r);
     row.getCell("amount").numFmt = EUR;

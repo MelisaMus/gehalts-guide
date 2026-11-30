@@ -309,7 +309,7 @@ export const formatCurrency = (amount: number): string => {
 };
 
 export const formatPercentage = (value: number): string => {
-  return `${value.toFixed(1)}%`;
+  return `${new Intl.NumberFormat("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value)} %`;
 };
 
 export interface ForecastYearData {

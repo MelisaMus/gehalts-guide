@@ -1,5 +1,6 @@
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
+import { registerPdfFont, PDF_FONT } from "./pdfFonts";
 import { CalculationResult, formatCurrency, formatPercentage, formatContributionBasis } from "./calculations";
 import { TariffType } from "@/data/tariffData";
 
@@ -49,7 +50,7 @@ export const exportScenarioToCsv = (people: ScenarioPersonExport[]) => {
     "Jahr",
     "Entgeltgruppe",
     "Stufe",
-    "VZAE %",
+    "VZÄ %",
     "Anzahl",
     "Tabellenentgelt (Monat)",
     "Monatsentgelt (nach FTE)",
@@ -134,16 +135,17 @@ export const exportScenarioToCsv = (people: ScenarioPersonExport[]) => {
   download(blob, `Personalkosten_Szenario_${timestamp()}.csv`);
 };
 
-export const exportScenarioToPdf = (people: ScenarioPersonExport[]) => {
+export const exportScenarioToPdf = async (people: ScenarioPersonExport[]) => {
   const doc = new jsPDF({ unit: "pt", format: "a4", orientation: "landscape" });
+  await registerPdfFont(doc);
   const pageWidth = doc.internal.pageSize.getWidth();
   const marginX = 40;
 
   doc.setFontSize(18);
-  doc.setFont("helvetica", "bold");
+  doc.setFont(PDF_FONT, "bold");
   doc.text("Personalkosten-Szenario", marginX, 50);
   doc.setFontSize(10);
-  doc.setFont("helvetica", "normal");
+  doc.setFont(PDF_FONT, "normal");
   doc.setTextColor(90);
   doc.text(
     `Erstellt am ${new Date().toLocaleDateString("de-DE")} - ${people.length} Position(en)`,
@@ -182,7 +184,7 @@ export const exportScenarioToPdf = (people: ScenarioPersonExport[]) => {
   autoTable(doc, {
     startY: 90,
     head: [[
-      "Bezeichnung", "Tarif/Jahr", "Gruppe/Stufe", "VZAE", "Anzahl",
+      "Bezeichnung", "Tarif/Jahr", "Gruppe/Stufe", "VZÄ", "Anzahl",
       "Brutto (Jahr)", "AG-Anteil", "Gesamt",
     ]],
     body: [
@@ -197,7 +199,7 @@ export const exportScenarioToPdf = (people: ScenarioPersonExport[]) => {
     ],
     theme: "grid",
     headStyles: { fillColor: [37, 99, 235] },
-    styles: { fontSize: 9 },
+    styles: { font: PDF_FONT, fontSize: 9 },
     columnStyles: {
       3: { halign: "right" }, 4: { halign: "right" },
       5: { halign: "right" }, 6: { halign: "right" }, 7: { halign: "right" },
@@ -220,10 +222,10 @@ export const exportScenarioToPdf = (people: ScenarioPersonExport[]) => {
       doc.addPage();
     }
 
-    doc.setFont("helvetica", "bold");
+    doc.setFont(PDF_FONT, "bold");
     doc.setFontSize(12);
     doc.text(
-      `${idx + 1}. ${p.label}  -  ${tariffName(p.tariffType)} ${p.year} - ${p.gradeLabel} - Stufe ${p.stufe} - ${p.fte}% VZAE - Anzahl ${p.count}`,
+      `${idx + 1}. ${p.label}  -  ${tariffName(p.tariffType)} ${p.year} - ${p.gradeLabel} - Stufe ${p.stufe} - ${p.fte}% VZÄ - Anzahl ${p.count}`,
       marginX,
       lastY(doc) + 24,
     );
@@ -256,7 +258,7 @@ export const exportScenarioToPdf = (people: ScenarioPersonExport[]) => {
       `${r.employerShareLabel} gesamt (${formatPercentage(r.employerShareRate * 100)} der Bruttosumme)`,
       `+ ${formatCurrency(r.employerShare)}`,
     ]);
-    rows.push(["=", "Gesamtkosten pro Person (jaehrlich)", formatCurrency(r.totalPersonnelCost)]);
+    rows.push(["=", "Gesamtkosten pro Person (jährlich)", formatCurrency(r.totalPersonnelCost)]);
     if (p.count > 1) {
       rows.push([
         "x",
@@ -272,7 +274,7 @@ export const exportScenarioToPdf = (people: ScenarioPersonExport[]) => {
       theme: "grid",
       headStyles: { fillColor: [37, 99, 235] },
       columnStyles: { 0: { cellWidth: 30 }, 2: { halign: "right" } },
-      styles: { fontSize: 9 },
+      styles: { font: PDF_FONT, fontSize: 9 },
       didParseCell: (data) => {
         if (data.section === "body" && data.row.index >= rows.length - (p.count > 1 ? 2 : 1)) {
           data.cell.styles.fontStyle = "bold";
@@ -286,9 +288,9 @@ export const exportScenarioToPdf = (people: ScenarioPersonExport[]) => {
   if (lastY(doc) + 80 > doc.internal.pageSize.getHeight() - 40) doc.addPage();
   const sourcesY = lastY(doc) + 24;
   doc.setFontSize(11);
-  doc.setFont("helvetica", "bold");
+  doc.setFont(PDF_FONT, "bold");
   doc.text("Quellen, Versionen & Hinweise", marginX, sourcesY);
-  doc.setFont("helvetica", "normal");
+  doc.setFont(PDF_FONT, "normal");
   doc.setFontSize(9);
   const configLines: string[] = [];
   const first = people.find((p) => p.result)?.result;
@@ -307,7 +309,7 @@ export const exportScenarioToPdf = (people: ScenarioPersonExport[]) => {
   for (const p of yearBuckets.values()) {
     const s = p.result!.sources;
     perYearLines.push(
-      `${tariffName(p.tariffType)} ${p.year} - Tarif-Version ${s.tariffVersion} (gueltig ${s.effectiveFrom} bis ${s.effectiveTo}, abgerufen ${s.retrievedAt})`,
+      `${tariffName(p.tariffType)} ${p.year} - Tarif-Version ${s.tariffVersion} (gültig ${s.effectiveFrom} bis ${s.effectiveTo}, abgerufen ${s.retrievedAt})`,
     );
     perYearLines.push(`  Tarifentgelte: ${s.tariffTable.url}`);
     if (s.jsz) perYearLines.push(`  JSZ: ${s.jsz.url}`);
@@ -316,7 +318,7 @@ export const exportScenarioToPdf = (people: ScenarioPersonExport[]) => {
   const sources = [
     ...configLines,
     ...perYearLines,
-    "Hinweis: Berechnung ohne Gewaehr. Individuelle Beitraege koennen abweichen.",
+    "Hinweis: Berechnung zur Orientierung, ohne Gewähr. Individuelle Beiträge können abweichen.",
   ];
   let y = sourcesY + 14;
   sources.forEach((line) => {

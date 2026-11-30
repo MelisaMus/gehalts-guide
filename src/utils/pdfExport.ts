@@ -2,6 +2,8 @@ import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import { CalculationResult, formatCurrency, formatPercentage, formatContributionBasis } from "./calculations";
 import { getTariffEntry, TariffType } from "@/data/tariffData";
+import { registerPdfFont, PDF_FONT, pct, eur, deDate } from "./pdfFonts";
+import { getSocialContributionConfig } from "./calculations";
 
 interface ExportContext {
   result: CalculationResult;
@@ -15,7 +17,7 @@ interface ExportContext {
 const lastY = (doc: jsPDF): number =>
   (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY;
 
-export const exportResultsToPdf = ({
+export const exportResultsToPdf = async ({
   result,
   tariffType,
   year,
@@ -24,33 +26,34 @@ export const exportResultsToPdf = ({
   stufe,
 }: ExportContext) => {
   const doc = new jsPDF({ unit: "pt", format: "a4" });
+  await registerPdfFont(doc);
+  const tableFont = { font: PDF_FONT };
   const pageWidth = doc.internal.pageSize.getWidth();
   const marginX = 40;
-  const tariffName = tariffType === "TVL" ? "TV-L" : "TV-Aerzte";
+  const tariffName = tariffType === "TVL" ? "TV-L" : "TV-Ärzte";
   const entry = getTariffEntry(tariffType, year, grade);
   const src = result.sources;
 
   doc.setFontSize(18);
-  doc.setFont("helvetica", "bold");
+  doc.setFont(PDF_FONT, "bold");
   doc.text("Personalkosten-Berechnung", marginX, 50);
   doc.setFontSize(11);
-  doc.setFont("helvetica", "normal");
+  doc.setFont(PDF_FONT, "normal");
   doc.setTextColor(90);
   doc.text(
-    `${tariffName} ${year} - ${gradeLabel} - Stufe ${stufe} - ${result.ftePercentage}% VZAE`,
+    `${tariffName} ${year} · ${gradeLabel} · Stufe ${stufe} · ${result.ftePercentage} % VZÄ`,
     marginX,
     68,
   );
   doc.text(
-    `Datenstand: Config v${src.configVersion} (${src.configLastUpdated}) - Tarif ${src.tariffVersion} (gueltig ${src.effectiveFrom} bis ${src.effectiveTo})`,
+    `Erstellt am ${new Date().toLocaleDateString("de-DE")} · Datenstand Tarife: ${deDate(src.configLastUpdated)} · Tarif gültig ${deDate(src.effectiveFrom)} bis ${deDate(src.effectiveTo)}`,
     marginX,
-    82,
+    84,
   );
-  doc.text(`Erstellt am ${new Date().toLocaleDateString("de-DE")} - abgerufen am ${src.retrievedAt}`, marginX, 96);
   doc.setTextColor(0);
 
   const modeLabel =
-    result.costMode === "full" ? "Vollstaendige Personalzusatzkosten" : "Gesetzliche Sozialversicherung";
+    result.costMode === "full" ? "Vollständige Personalzusatzkosten" : "Gesetzliche Sozialversicherung";
   const shareLabel = result.costMode === "full" ? "Personalzusatzkosten gesamt" : "Arbeitgeberanteil";
 
   autoTable(doc, {
@@ -60,17 +63,17 @@ export const exportResultsToPdf = ({
       ["Tarif", `${tariffName} ${year}`],
       ["Entgeltgruppe", gradeLabel],
       ["Stufe", String(stufe)],
-      ["Vollzeitaequivalent (VZAE)", `${result.ftePercentage}%`],
+      ["Vollzeitäquivalent (VZÄ)", `${result.ftePercentage} %`],
       ["Berechnungsmodus", modeLabel],
       ["Tabellenentgelt (Monat, Vollzeit)", formatCurrency(result.baseMonthlyGross)],
       ...(result.jahressonderzahlungRate !== undefined
-        ? [["JSZ-Prozentsatz (Par. 20 TV-L)", formatPercentage(result.jahressonderzahlungRate)]]
+        ? [["JSZ-Prozentsatz (§ 20 TV-L)", formatPercentage(result.jahressonderzahlungRate)]]
         : []),
       [`${shareLabel} (effektiver Satz)`, formatPercentage(result.employerShareRate * 100)],
     ],
     theme: "grid",
     headStyles: { fillColor: [37, 99, 235] },
-    styles: { fontSize: 10 },
+    styles: { fontSize: 10, ...tableFont },
   });
 
   let step = 1;
@@ -78,15 +81,15 @@ export const exportResultsToPdf = ({
     [`${step++}.`, "Tabellenentgelt (Monat, Vollzeit)", formatCurrency(result.baseMonthlyGross)],
     [
       `${step++}.`,
-      `FTE-Faktor x ${(result.ftePercentage / 100).toFixed(2)} = Monatsentgelt`,
+      `VZÄ-Faktor × ${(result.ftePercentage / 100).toFixed(2).replace(".", ",")} = Monatsentgelt`,
       formatCurrency(result.monthlyGross),
     ],
-    [`${step++}.`, "Jahresbrutto (x 12 Monate)", formatCurrency(result.yearlyGross)],
+    [`${step++}.`, "Jahresbrutto (× 12 Monate)", formatCurrency(result.yearlyGross)],
   ];
   if (result.jahressonderzahlung > 0 && result.jahressonderzahlungRate !== undefined) {
     steps.push([
       `${step++}.`,
-      `Jahressonderzahlung (${formatPercentage(result.jahressonderzahlungRate)} x Monatsentgelt)`,
+      `Jahressonderzahlung (${formatPercentage(result.jahressonderzahlungRate)} × Monatsentgelt)`,
       `+ ${formatCurrency(result.jahressonderzahlung)}`,
     ]);
   }
@@ -111,11 +114,11 @@ export const exportResultsToPdf = ({
   } else {
     steps.push([
       `${step++}.`,
-      `Arbeitgeberanteil (${formatPercentage(result.employerShareRate * 100)} x Bruttosumme)`,
+      `Arbeitgeberanteil (${formatPercentage(result.employerShareRate * 100)} × Bruttosumme)`,
       `+ ${formatCurrency(result.employerShare)}`,
     ]);
   }
-  steps.push(["=", "Gesamte Personalkosten (jaehrlich)", formatCurrency(result.totalPersonnelCost)]);
+  steps.push(["=", "Gesamte Personalkosten (jährlich)", formatCurrency(result.totalPersonnelCost)]);
 
   autoTable(doc, {
     startY: lastY(doc) + 20,
@@ -124,7 +127,7 @@ export const exportResultsToPdf = ({
     theme: "grid",
     headStyles: { fillColor: [37, 99, 235] },
     columnStyles: { 0: { cellWidth: 30 }, 2: { halign: "right" } },
-    styles: { fontSize: 10 },
+    styles: { fontSize: 10, ...tableFont },
     didParseCell: (data) => {
       if (data.row.index === steps.length - 1 && data.section === "body") {
         data.cell.styles.fontStyle = "bold";
@@ -136,7 +139,7 @@ export const exportResultsToPdf = ({
   if (entry) {
     autoTable(doc, {
       startY: lastY(doc) + 20,
-      head: [[`Tabellenwerte ${gradeLabel} - ${tariffName} ${year} (Monatsentgelt in EUR)`, ""]],
+      head: [[`Tabellenwerte ${gradeLabel} – ${tariffName} ${year} (Monatsentgelt in EUR)`, ""]],
       body: [
         ["Stufe 1", entry.stufe1 ? formatCurrency(entry.stufe1) : "-"],
         ["Stufe 2", entry.stufe2 ? formatCurrency(entry.stufe2) : "-"],
@@ -148,7 +151,7 @@ export const exportResultsToPdf = ({
       theme: "striped",
       headStyles: { fillColor: [37, 99, 235] },
       columnStyles: { 1: { halign: "right" } },
-      styles: { fontSize: 10 },
+      styles: { fontSize: 10, ...tableFont },
       didParseCell: (data) => {
         if (data.section === "body" && data.row.index === stufe - 1) {
           data.cell.styles.fontStyle = "bold";
@@ -161,39 +164,42 @@ export const exportResultsToPdf = ({
   if (tariffType === "TVL") {
     autoTable(doc, {
       startY: lastY(doc) + 20,
-      head: [["Entgeltgruppe", "JSZ-Prozentsatz (Tabelle 2021, Par. 20 TV-L eingefroren)"]],
+      head: [["Entgeltgruppe", "JSZ-Prozentsatz (Tabelle 2021, § 20 TV-L eingefroren)"]],
       body: [
-        ["E 1 - E 4", "87,43 %"],
-        ["E 5 - E 8", "88,14 %"],
-        ["E 9a - E 11", "74,35 %"],
-        ["E 12 - E 13", "46,47 %"],
-        ["E 14 - E 15", "32,53 %"],
+        ["E 1 – E 4", "87,43 %"],
+        ["E 5 – E 8", "88,14 %"],
+        ["E 9a – E 11", "74,35 %"],
+        ["E 12 – E 13", "46,47 %"],
+        ["E 14 – E 15", "32,53 %"],
       ],
       theme: "grid",
       headStyles: { fillColor: [37, 99, 235] },
-      styles: { fontSize: 10 },
+      styles: { fontSize: 10, ...tableFont },
     });
   }
 
   const sourcesY = lastY(doc) + 24;
   doc.setFontSize(11);
-  doc.setFont("helvetica", "bold");
+  doc.setFont(PDF_FONT, "bold");
   doc.text("Quellen", marginX, sourcesY);
-  doc.setFont("helvetica", "normal");
+  doc.setFont(PDF_FONT, "normal");
   doc.setFontSize(9);
+  const sc = getSocialContributionConfig(year);
   const sources = [
     `Config-Version: v${src.configVersion} (Stand ${src.configLastUpdated}). Tarif-Version: ${src.tariffVersion} (${src.effectiveFrom} bis ${src.effectiveTo}).`,
     `Berechnungsmodus: ${modeLabel}.`,
     ...(result.costMode === "full"
       ? [
-          `Zusatzkosten-Saetze: VBL ${(result.additionalRates.vbl * 100).toFixed(2)} % (ungedeckelt), Berufsgenossenschaft ${(result.additionalRates.bg * 100).toFixed(2)} % (ungedeckelt), Umlage U2 ${(result.additionalRates.u2 * 100).toFixed(2)} % (gedeckelt), Insolvenzgeldumlage ${(result.additionalRates.insolvenzgeld * 100).toFixed(2)} % (gedeckelt)${result.additionalRates.includeU1 ? `, Umlage U1 ${(result.additionalRates.u1 * 100).toFixed(2)} % (gedeckelt)` : ""}.`,
-          "VBL- und BG-Saetze sind arbeitgeber- bzw. gefahrklassenabhaengig und frei anpassbar.",
+          `Zusatzkosten-Sätze: VBL ${pct(result.additionalRates.vbl)} (ungedeckelt), Berufsgenossenschaft ${pct(result.additionalRates.bg)} (ungedeckelt), Umlage U2 ${pct(result.additionalRates.u2)} (BBG RV), Insolvenzgeldumlage ${pct(result.additionalRates.insolvenzgeld)} (BBG RV)${result.additionalRates.includeU1 ? `, Umlage U1 ${pct(result.additionalRates.u1)} (BBG RV)` : ""}.`,
+          "VBL- und BG-Sätze sind arbeitgeber- bzw. gefahrklassenabhängig und frei anpassbar.",
         ]
       : []),
-    `Tarifentgelte: ${src.tariffTable.url} - ${src.tariffTable.note}`,
-    ...(src.jsz ? [`Jahressonderzahlung: ${src.jsz.url} - ${src.jsz.note}`] : []),
-    `Arbeitgeberanteil: ${src.employerShare.url} - ${src.employerShare.note}`,
-    "Hinweis: Berechnung ohne Gewaehr. Individuelle Beitraege (z.B. VBL, KV-Zusatzbeitrag) koennen abweichen.",
+    `Tarifentgelte: ${src.tariffTable.url} – ${src.tariffTable.note}`,
+    ...(src.jsz ? [`Jahressonderzahlung: ${src.jsz.url} – ${src.jsz.note}`] : []),
+    `Verwendete Arbeitgeber-Beitragssätze ${year}: RV ${pct(sc.employerRates.rv)}, ALV ${pct(sc.employerRates.alv)}, KV ${pct(sc.employerRates.kv)}, PV ${pct(sc.employerRates.pv)}.`,
+    `Beitragsbemessungsgrenzen ${year} (Jahr): RV/ALV ${eur(sc.bbgRvAlvYearly)}, KV/PV ${eur(sc.bbgKvPvYearly)}. Bemessungsgrundlage: Jahresbrutto inkl. JSZ.`,
+    `Lohnnebenkosten (Hintergrund): ${src.employerShare.url}`,
+    "Hinweis: Berechnung zur Orientierung, ohne Gewähr. Individuelle Beiträge (z. B. VBL, KV-Zusatzbeitrag) können abweichen.",
   ];
   let y = sourcesY + 14;
   sources.forEach((line) => {

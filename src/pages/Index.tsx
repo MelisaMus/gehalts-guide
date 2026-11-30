@@ -27,12 +27,12 @@ const Index = () => {
             <div className="space-y-2">
               <h2 className="font-semibold text-foreground">Über diesen Rechner</h2>
               <p className="text-sm text-muted-foreground leading-relaxed">
-                Dieser Rechner ermöglicht die präzise Berechnung von Personalkosten nach deutschen Tarifverträgen. 
+                Dieser Rechner ermöglicht eine Berechnung zur Orientierung von Personalkosten nach deutschen Tarifverträgen. 
                 Er berücksichtigt sowohl den <strong>TV-L</strong> (Tarifvertrag für den öffentlichen Dienst der Länder) 
                 als auch den <strong>TV-Ärzte</strong> (Tarifvertrag für Ärztinnen und Ärzte an Universitätskliniken).
               </p>
               <p className="text-sm text-muted-foreground leading-relaxed">
-                Die Berechnung umfasst das Bruttogehalt, den Arbeitgeberanteil (ca. 20,8% für Sozialversicherungsbeiträge) 
+                Die Berechnung umfasst das Bruttogehalt, die Personalzusatzkosten inkl. Sozialversicherung, Zusatzversorgung (VBL), Berufsgenossenschaft und Umlagen 
                 sowie die Gesamtpersonalkosten. Vollzeitäquivalente (VZÄ) werden automatisch berücksichtigt.
               </p>
             </div>

@@ -23,7 +23,7 @@
         },
         "employerShare": {
           "url": "https://oeffentlicher-dienst.info/lohnnebenkosten/",
-          "note": "TV-L: SV-Pauschale 28 %. TV-Ärzte: Lohnnebenkosten Ä1–Ä4 (26/24/22/21 %)."
+          "note": "Arbeitgeberanteile je SV-Zweig (RV, ALV, KV, PV), gedeckelt auf die Jahres-BBG; Basis Jahresbrutto inkl. JSZ."
         }
       }
     },
@@ -47,7 +47,7 @@
         },
         "employerShare": {
           "url": "https://oeffentlicher-dienst.info/lohnnebenkosten/",
-          "note": "TV-L: SV-Pauschale 28 %. TV-Ärzte: Lohnnebenkosten Ä1–Ä4 (26/24/22/21 %)."
+          "note": "Arbeitgeberanteile je SV-Zweig (RV, ALV, KV, PV), gedeckelt auf die Jahres-BBG; Basis Jahresbrutto inkl. JSZ."
         }
       }
     }

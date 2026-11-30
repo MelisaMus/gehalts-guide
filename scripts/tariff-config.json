@@ -782,5 +782,351 @@
   "forecastDefaults": {
     "annualIncrease": 0.03,
     "note": "Jährliche Steigerung NACH der letzten bekannten Tabelle; ebenso Fortschreibung der BBG nach dem letzten bekannten Jahr."
+  },
+  "dfgRates": {
+    "note": "Jahresbeträge bei Vollzeit (Bruttoarbeitgeberkosten). Jahre ohne Eintrag: letzter bekannter Satz, als 'noch nicht veröffentlicht' markiert.",
+    "2025": {
+      "source": "DFG-Vordruck 60.12 (01/25)",
+      "rates": [
+        {
+          "category": "Professur",
+          "yearlyRate": 123600,
+          "tariffOrientation": "W-Besoldung",
+          "description": "Professur"
+        },
+        {
+          "category": "Emmy Noether/Heisenberg",
+          "yearlyRate": 102300,
+          "tariffOrientation": "E 14 Stufe 5 bis E 15 Stufe 4",
+          "description": "Emmy Noether-Gruppenleitung/Heisenberg-Förderung",
+          "range": {
+            "tariffType": "TVL",
+            "from": [
+              "E14",
+              5
+            ],
+            "to": [
+              "E15",
+              4
+            ]
+          }
+        },
+        {
+          "category": "Postdoc",
+          "yearlyRate": 88200,
+          "tariffOrientation": "E 13 Stufe 3 bis E 14 Stufe 2",
+          "description": "Postdoktorand/in und Vergleichbare",
+          "range": {
+            "tariffType": "TVL",
+            "from": [
+              "E13",
+              3
+            ],
+            "to": [
+              "E14",
+              2
+            ]
+          }
+        },
+        {
+          "category": "Ärztliche wissenschaftliche MA",
+          "yearlyRate": 111000,
+          "tariffOrientation": "Ä 1 Stufe 2 bis Ä 2 Stufe 1",
+          "description": "Ärztliche wissenschaftliche Mitarbeiter/in (TV-Ärzte)",
+          "range": {
+            "tariffType": "AERZTE",
+            "from": [
+              "AE1",
+              2
+            ],
+            "to": [
+              "AE2",
+              1
+            ]
+          }
+        },
+        {
+          "category": "Doktorand",
+          "yearlyRate": 81600,
+          "tariffOrientation": "E 13 Stufe 2 bis E 14 Stufe 1",
+          "description": "Promovierende und Vergleichbare",
+          "range": {
+            "tariffType": "TVL",
+            "from": [
+              "E13",
+              2
+            ],
+            "to": [
+              "E14",
+              1
+            ]
+          }
+        },
+        {
+          "category": "Sonstige wissenschaftliche MA",
+          "yearlyRate": 67200,
+          "tariffOrientation": "E 9 bis E 12",
+          "description": "Sonstige wissenschaftliche Mitarbeiter/in",
+          "range": {
+            "tariffType": "TVL",
+            "from": [
+              "E9a",
+              1
+            ],
+            "to": [
+              "E12",
+              6
+            ]
+          }
+        },
+        {
+          "category": "Nichtwissenschaftliche MA",
+          "yearlyRate": 60000,
+          "tariffOrientation": "E 2 Stufe 1 bis E 9 Stufe 2",
+          "description": "Nichtwissenschaftliche Mitarbeiter/in",
+          "range": {
+            "tariffType": "TVL",
+            "from": [
+              "E2",
+              1
+            ],
+            "to": [
+              "E9a",
+              2
+            ]
+          }
+        }
+      ]
+    },
+    "2026": {
+      "source": "DFG-Vordruck 60.12 (01/26)",
+      "rates": [
+        {
+          "category": "Professur",
+          "yearlyRate": 123600,
+          "tariffOrientation": "W-Besoldung",
+          "description": "Professur"
+        },
+        {
+          "category": "Emmy Noether/Heisenberg",
+          "yearlyRate": 102300,
+          "tariffOrientation": "E 14 Stufe 5 bis E 15 Stufe 4",
+          "description": "Emmy Noether-Gruppenleitung/Heisenberg-Förderung",
+          "range": {
+            "tariffType": "TVL",
+            "from": [
+              "E14",
+              5
+            ],
+            "to": [
+              "E15",
+              4
+            ]
+          }
+        },
+        {
+          "category": "Postdoc",
+          "yearlyRate": 88200,
+          "tariffOrientation": "E 13 Stufe 3 bis E 14 Stufe 2",
+          "description": "Postdoktorand/in und Vergleichbare",
+          "range": {
+            "tariffType": "TVL",
+            "from": [
+              "E13",
+              3
+            ],
+            "to": [
+              "E14",
+              2
+            ]
+          }
+        },
+        {
+          "category": "Ärztliche wissenschaftliche MA",
+          "yearlyRate": 111000,
+          "tariffOrientation": "Ä 1 Stufe 2 bis Ä 2 Stufe 1",
+          "description": "Ärztliche wissenschaftliche Mitarbeiter/in (TV-Ärzte)",
+          "range": {
+            "tariffType": "AERZTE",
+            "from": [
+              "AE1",
+              2
+            ],
+            "to": [
+              "AE2",
+              1
+            ]
+          }
+        },
+        {
+          "category": "Doktorand",
+          "yearlyRate": 81600,
+          "tariffOrientation": "E 13 Stufe 2 bis E 14 Stufe 1",
+          "description": "Promovierende und Vergleichbare",
+          "range": {
+            "tariffType": "TVL",
+            "from": [
+              "E13",
+              2
+            ],
+            "to": [
+              "E14",
+              1
+            ]
+          }
+        },
+        {
+          "category": "Sonstige wissenschaftliche MA",
+          "yearlyRate": 67200,
+          "tariffOrientation": "E 9 bis E 12",
+          "description": "Sonstige wissenschaftliche Mitarbeiter/in",
+          "range": {
+            "tariffType": "TVL",
+            "from": [
+              "E9a",
+              1
+            ],
+            "to": [
+              "E12",
+              6
+            ]
+          }
+        },
+        {
+          "category": "Nichtwissenschaftliche MA",
+          "yearlyRate": 60000,
+          "tariffOrientation": "E 2 Stufe 1 bis E 9 Stufe 2",
+          "description": "Nichtwissenschaftliche Mitarbeiter/in",
+          "range": {
+            "tariffType": "TVL",
+            "from": [
+              "E2",
+              1
+            ],
+            "to": [
+              "E9a",
+              2
+            ]
+          }
+        }
+      ]
+    },
+    "2027": {
+      "source": "DFG-Vordruck 60.12 – Personalmittelsätze 2027",
+      "rates": [
+        {
+          "category": "Professur",
+          "yearlyRate": 126600,
+          "tariffOrientation": "W-Besoldung",
+          "description": "Professur"
+        },
+        {
+          "category": "Emmy Noether/Heisenberg",
+          "yearlyRate": 105000,
+          "tariffOrientation": "E 14 Stufe 5 bis E 15 Stufe 4",
+          "description": "Emmy Noether-Gruppenleitung/Heisenberg-Förderung",
+          "range": {
+            "tariffType": "TVL",
+            "from": [
+              "E14",
+              5
+            ],
+            "to": [
+              "E15",
+              4
+            ]
+          }
+        },
+        {
+          "category": "Postdoc",
+          "yearlyRate": 90600,
+          "tariffOrientation": "E 13 Stufe 3 bis E 14 Stufe 3",
+          "description": "Postdoktorand/in und Vergleichbare",
+          "range": {
+            "tariffType": "TVL",
+            "from": [
+              "E13",
+              3
+            ],
+            "to": [
+              "E14",
+              3
+            ]
+          }
+        },
+        {
+          "category": "Ärztliche wissenschaftliche MA",
+          "yearlyRate": 112200,
+          "tariffOrientation": "Ä 1 Stufe 2 bis Ä 2 Stufe 1",
+          "description": "Ärztliche wissenschaftliche Mitarbeiter/in (TV-Ärzte)",
+          "range": {
+            "tariffType": "AERZTE",
+            "from": [
+              "AE1",
+              2
+            ],
+            "to": [
+              "AE2",
+              1
+            ]
+          }
+        },
+        {
+          "category": "Doktorand",
+          "yearlyRate": 83700,
+          "tariffOrientation": "E 13 Stufe 2 bis E 14 Stufe 1",
+          "description": "Promovierende und Vergleichbare",
+          "range": {
+            "tariffType": "TVL",
+            "from": [
+              "E13",
+              2
+            ],
+            "to": [
+              "E14",
+              1
+            ]
+          }
+        },
+        {
+          "category": "Sonstige wissenschaftliche MA",
+          "yearlyRate": 69000,
+          "tariffOrientation": "E 9 bis E 12",
+          "description": "Sonstige wissenschaftliche Mitarbeiter/in",
+          "range": {
+            "tariffType": "TVL",
+            "from": [
+              "E9a",
+              1
+            ],
+            "to": [
+              "E12",
+              6
+            ]
+          }
+        },
+        {
+          "category": "Nichtwissenschaftliche MA",
+          "yearlyRate": 61500,
+          "tariffOrientation": "E 2 Stufe 1 bis E 9 Stufe 2",
+          "description": "Nichtwissenschaftliche Mitarbeiter/in",
+          "range": {
+            "tariffType": "TVL",
+            "from": [
+              "E2",
+              1
+            ],
+            "to": [
+              "E9a",
+              2
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "vermoegenswirksameLeistungen": {
+    "note": "Arbeitgeberanteil VL je Monat bei Vollzeit, anteilig nach VZÄ; Teil des DFG-Vergleichs in der Mehrjahresprognose.",
+    "employerMonthlyFullTime": 6.65
   }
 }

@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { CalculationResult, formatCurrency } from "@/utils/calculations";
-import { calculateProjectForecast, DEFAULT_FORECAST_INCREASE, ForecastRow, monthIndex } from "@/utils/forecast";
+import { calculateProjectForecast, DEFAULT_FORECAST_INCREASE, ForecastRow, monthIndex, VWL_MONTHLY_FULL_TIME } from "@/utils/forecast";
 import type { TariffType } from "@/data/tariffData";
 import { TrendingUp, Wallet } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from "recharts";
@@ -63,10 +63,12 @@ export const PersonnelCostForecast = ({ result, currentYear, tariffType, grade, 
             <TableHead>Zeitraum</TableHead>
             <TableHead className="text-right">Brutto</TableHead>
             <TableHead className="text-right">Zusatzkosten</TableHead>
+            <TableHead className="text-right">VL (AG)</TableHead>
             <TableHead className="text-right">Gesamt</TableHead>
             <TableHead>Stufe</TableHead>
             <TableHead>Tabelle</TableHead>
-            {hasDfg && <TableHead className="text-right">Unter-/Überdeckung DFG</TableHead>}
+            {hasDfg && <TableHead className="text-right">DFG-Pauschale</TableHead>}
+            {hasDfg && <TableHead className="text-right">Gegenüber DFG-Pauschale</TableHead>}
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -78,6 +80,7 @@ export const PersonnelCostForecast = ({ result, currentYear, tariffType, grade, 
               </TableCell>
               <TableCell className="text-right font-mono whitespace-nowrap">{formatCurrency(r.gross)}</TableCell>
               <TableCell className="text-right font-mono whitespace-nowrap">{formatCurrency(r.employerCosts)}</TableCell>
+              <TableCell className="text-right font-mono whitespace-nowrap">{formatCurrency(r.vwl)}</TableCell>
               <TableCell className="text-right font-mono font-semibold whitespace-nowrap">{formatCurrency(r.total)}</TableCell>
               <TableCell className="whitespace-nowrap">{r.stufen.join(" → ")}</TableCell>
               <TableCell>
@@ -88,6 +91,7 @@ export const PersonnelCostForecast = ({ result, currentYear, tariffType, grade, 
                   {r.hasForecastBbg && <Badge variant="outline">BBG Prognose</Badge>}
                 </div>
               </TableCell>
+              {hasDfg && <DfgRateCell row={r} />}
               {hasDfg && <DfgCell value={r.dfgDifference} />}
             </TableRow>
           ))}
@@ -98,9 +102,11 @@ export const PersonnelCostForecast = ({ result, currentYear, tariffType, grade, 
               <TableCell className="font-semibold">Gesamte Laufzeit ({forecast.total.months} Mon.)</TableCell>
               <TableCell className="text-right font-mono">{formatCurrency(forecast.total.gross)}</TableCell>
               <TableCell className="text-right font-mono">{formatCurrency(forecast.total.employerCosts)}</TableCell>
+              <TableCell className="text-right font-mono">{formatCurrency(forecast.total.vwl)}</TableCell>
               <TableCell className="text-right font-mono font-bold">{formatCurrency(forecast.total.total)}</TableCell>
               <TableCell>{forecast.total.stufen.join(" → ")}</TableCell>
               <TableCell />
+              {hasDfg && <DfgRateCell row={forecast.total} />}
               {hasDfg && <DfgCell value={forecast.total.dfgDifference} />}
             </TableRow>
           </TableFooter>
@@ -184,6 +190,12 @@ export const PersonnelCostForecast = ({ result, currentYear, tariffType, grade, 
                 Laufzeit: <strong>{formatCurrency(Math.abs(forecast.total.dfgDifference))}</strong>
               </p>
             )}
+            {hasDfg && forecast.total.dfgPositions.length > 0 && (
+              <p className="text-xs mt-1 text-muted-foreground">
+                Einstufung in der DFG-Spanne: {forecast.total.dfgPositions.join(" → ")}
+                {!forecast.total.dfgPublished && " · DFG-Satz für spätere Jahre noch nicht veröffentlicht (letzter bekannter Satz verwendet)"}
+              </p>
+            )}
           </div>
 
           <Tabs defaultValue="calendar">
@@ -239,20 +251,48 @@ export const PersonnelCostForecast = ({ result, currentYear, tariffType, grade, 
           <p>Jahressonderzahlung (§ 20 TV-L) wird im November gezahlt, sofern das Projekt dann läuft.</p>
         )}
         {hasDfg && (
-          <p>
-            DFG-Vergleich: negativ = Unterdeckung, positiv = Überdeckung gegenüber der DFG-Pauschale. Quelle:
-            DFG-Vordruck 60.12 (01/26).
-          </p>
+          <>
+            <p>
+              DFG-Vergleich je Kalenderjahr mit dem DFG-Satz dieses Jahres (Quelle: {forecast?.total.dfgSources.join("; ")}).
+              Vermögenswirksame Leistungen (AG-Anteil): {formatCurrency(VWL_MONTHLY_FULL_TIME)} je Monat bei Vollzeit,
+              anteilig nach VZÄ.
+            </p>
+            <p className="p-3 rounded border bg-info/10 border-info/20 text-foreground">
+              Die DFG-Pauschalen beruhen auf Bruttoarbeitgeberkosten bei Vollzeit (inkl. Sozialversicherung,
+              Zusatzversorgung, vermögenswirksame Leistungen und – bei TV-L – Jahressonderzahlung). Sie sind laut DFG nicht
+              zur Bestimmung der persönlichen Vergütung geeignet und ersetzen nicht die tarifliche Prüfung durch den
+              Arbeitgeber.
+            </p>
+          </>
         )}
       </div>
     </Card>
   );
 };
 
+const DfgRateCell = ({ row }: { row: ForecastRow }) => (
+  <TableCell className="text-right whitespace-nowrap">
+    <div className="font-mono">{row.dfg === null ? "–" : formatCurrency(row.dfg)}</div>
+    {row.dfgPositions.length > 0 && (
+      <div className="text-xs text-muted-foreground">{row.dfgPositions.join(" → ")}</div>
+    )}
+    {!row.dfgPublished && (
+      <Badge variant="outline" className="mt-1">
+        noch nicht veröffentlicht
+      </Badge>
+    )}
+  </TableCell>
+);
+
 const DfgCell = ({ value }: { value: number | null }) => (
-  <TableCell
-    className={`text-right font-mono whitespace-nowrap ${value === null ? "" : value < 0 ? "text-destructive" : "text-success"}`}
-  >
-    {value === null ? "–" : `${value < 0 ? "−" : "+"}${formatCurrency(Math.abs(value))}`}
+  <TableCell className="text-right whitespace-nowrap">
+    {value === null ? (
+      "–"
+    ) : (
+      <>
+        <div className="font-mono font-semibold">{formatCurrency(Math.abs(value))}</div>
+        <div className="text-xs text-muted-foreground">{value < 0 ? "Unterdeckung" : "Überdeckung"}</div>
+      </>
+    )}
   </TableCell>
 );

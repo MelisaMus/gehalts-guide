@@ -226,3 +226,22 @@ describe("Versionierung / Datenquellen im CalculationResult", () => {
     expect(r.sources.employerShare.url).toContain("lohnnebenkosten");
   });
 });
+
+import { dfgRangePosition, findMatchingDFGRate, getDfgYear } from "@/data/dfgData";
+describe("DFG-Sätze und Spanne", () => {
+  it("2027-Sätze laut DFG-Vordruck 60.12", () => {
+    expect(findMatchingDFGRate("AERZTE", "AE2", 1, 2027)!.yearlyRate).toBe(112200);
+    expect(findMatchingDFGRate("TVL", "E13", 2, 2027)!.yearlyRate).toBe(83700);
+    expect(findMatchingDFGRate("TVL", "E10", 3, 2027)!.yearlyRate).toBe(69000);
+    expect(findMatchingDFGRate("TVL", "E5", 1, 2027)!.yearlyRate).toBe(61500);
+    expect(findMatchingDFGRate("TVL", "E15", 4, 2027)!.yearlyRate).toBe(105000);
+    expect(getDfgYear(2026)!.source).toBe("DFG-Vordruck 60.12 (01/26)");
+    expect(getDfgYear(2028)!.published).toBe(false);
+  });
+  it("Position in der Spanne", () => {
+    const pd = findMatchingDFGRate("TVL", "E14", 3, 2027)!;
+    expect(dfgRangePosition(pd, "E14", 3)).toBe("oberes Ende");
+    expect(dfgRangePosition(pd, "E13", 5)).toBe("innerhalb");
+    expect(dfgRangePosition(pd, "E14", 5)).toBe("außerhalb");
+  });
+});

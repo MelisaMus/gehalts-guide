@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { dfgRangePosition, getDfgYear } from "@/data/dfgData";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -405,48 +406,31 @@ export const ResultsDisplay = ({
             </div>
             
             <div className="border-t pt-4 space-y-3">
-              <div className="flex justify-between items-center p-3 rounded-lg bg-muted/30">
-                <span className="text-sm font-medium">Differenz zu DFG-Satz</span>
-                <div className="flex items-center gap-2">
-                  {result.dfgDifference !== undefined && result.dfgDifference > 0 && (
-                    <>
-                      <TrendingUp className="h-4 w-4 text-destructive" />
-                      <span className="font-bold text-destructive">+{formatCurrency(result.dfgDifference)}</span>
-                    </>
-                  )}
-                  {result.dfgDifference !== undefined && result.dfgDifference < 0 && (
-                    <>
-                      <TrendingDown className="h-4 w-4 text-green-600" />
-                      <span className="font-bold text-green-600">{formatCurrency(result.dfgDifference)}</span>
-                    </>
-                  )}
-                  {result.dfgDifference !== undefined && result.dfgDifference === 0 && (
-                    <>
-                      <Minus className="h-4 w-4 text-muted-foreground" />
-                      <span className="font-bold">{formatCurrency(0)}</span>
-                    </>
-                  )}
-                </div>
-              </div>
-              
-              {result.dfgDifferencePercentage !== undefined && (
-                <div className="flex justify-between items-center">
-                  <span className="text-sm text-muted-foreground">Prozentuale Abweichung</span>
-                  <Badge 
-                    variant={result.dfgDifferencePercentage > 0 ? "destructive" : "default"}
-                    className={result.dfgDifferencePercentage < 0 ? "bg-green-600 hover:bg-green-700" : ""}
-                  >
-                    {result.dfgDifferencePercentage > 0 ? "+" : ""}
-                    {formatPercentage(result.dfgDifferencePercentage)}
-                  </Badge>
+              {result.dfgDifference !== undefined && (
+                <div className="flex justify-between items-center p-3 rounded-lg bg-muted/30 gap-3">
+                  <span className="text-sm font-medium">
+                    {result.dfgDifference > 0 ? "Unterdeckung" : "Überdeckung"} gegenüber DFG-Pauschale (pro Jahr)
+                  </span>
+                  <span className="font-bold font-mono">{formatCurrency(Math.abs(result.dfgDifference))}</span>
                 </div>
               )}
+              {dfgRangePosition(result.dfgRate, grade, stufe) && (
+                <p className="text-xs text-muted-foreground">
+                  Einstufung in der DFG-Spanne ({result.dfgRate.tariffOrientation}):{" "}
+                  <strong className="text-foreground">{dfgRangePosition(result.dfgRate, grade, stufe)}</strong>
+                </p>
+              )}
+              <p className="text-xs text-muted-foreground">
+                Quelle: {getDfgYear(currentYear)?.source}
+                {getDfgYear(currentYear)?.published === false && " – Satz für dieses Jahr noch nicht veröffentlicht"}
+              </p>
             </div>
-            
+
             <div className="text-xs text-muted-foreground bg-info/10 p-3 rounded border border-info/20">
-              <strong>Hinweis:</strong> DFG-Personalmittelsätze enthalten bereits alle Arbeitgeberanteile, 
-              Sozialversicherungsbeiträge{tariffType === "TVL" ? " und Jahressonderzahlung" : ""}. Die Sätze basieren auf Vollzeitbeschäftigung 
-              und werden hier FTE-adjustiert angezeigt.
+              Die DFG-Pauschalen beruhen auf Bruttoarbeitgeberkosten bei Vollzeit (inkl. Sozialversicherung,
+              Zusatzversorgung, vermögenswirksame Leistungen und – bei TV-L – Jahressonderzahlung). Sie sind laut DFG nicht
+              zur Bestimmung der persönlichen Vergütung geeignet und ersetzen nicht die tarifliche Prüfung durch den
+              Arbeitgeber.
             </div>
           </div>
         </Card>

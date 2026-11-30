@@ -15,7 +15,8 @@ describe("Projektprognose (monatsgenau)", () => {
     expect(m.slice(8).every((x) => x.tableSalary === 7833.04)).toBe(true);
     near(y2027.gross, 92497.92);
     near(y2027.employerCosts, 23758.4);
-    near(y2027.total, 116256.32);
+    near(y2027.vwl, 79.8);
+    near(y2027.total, 116256.32 + 79.8);
   });
 
   it("Bekannte Tabellen sind keine Prognose, erst nach der letzten bekannten Tabelle", () => {
@@ -96,5 +97,29 @@ describe("Projektprognose (monatsgenau)", () => {
     const r = f.calendarYears[0];
     expect(r.dfg).not.toBeNull();
     near(r.dfgDifference!, r.dfg! - r.total);
+  });
+
+  it("DFG-Vergleich je Jahr mit dem Satz dieses Jahres; ohne Satz: letzter bekannter, markiert", () => {
+    const f = calculateProjectForecast({
+      tariffType: "TVL", grade: "E13", stufe: 3, stufeSince: monthIndex(2026, 1),
+      ftePercentage: 100, projectStart: monthIndex(2026, 1), durationMonths: 36, stageProgression: false,
+    });
+    const [y26, y27, y28] = f.calendarYears;
+    near(y26.dfg!, 88200);
+    near(y27.dfg!, 90600);
+    near(y28.dfg!, 90600);
+    expect(y26.dfgPublished && y27.dfgPublished).toBe(true);
+    expect(y28.dfgPublished).toBe(false);
+    expect(f.total.dfgPublished).toBe(false);
+    expect(y26.dfgPositions).toEqual(["unteres Ende"]);
+  });
+
+  it("VL: 6,65 €/Monat bei Vollzeit, anteilig nach VZÄ", () => {
+    const f = calculateProjectForecast({
+      tariffType: "TVL", grade: "E13", stufe: 1, stufeSince: monthIndex(2026, 1),
+      ftePercentage: 50, projectStart: monthIndex(2026, 1), durationMonths: 12,
+    });
+    near(f.calendarYears[0].vwl, 6.65 * 0.5 * 12);
+    near(f.total.total, f.total.gross + f.total.employerCosts + f.total.vwl);
   });
 });

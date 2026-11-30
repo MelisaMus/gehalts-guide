@@ -8,7 +8,7 @@
  */
 import tariffConfig from "../../scripts/tariff-config.json";
 import type { TariffType } from "@/data/tariffData";
-import { DFG_DATA_BY_YEAR, findMatchingDFGRate } from "@/data/dfgData";
+import { dfgRangePosition, DfgRangePosition, findMatchingDFGRate, getDfgYear } from "@/data/dfgData";
 import {
   AdditionalCostRates,
   CostMode,
@@ -30,6 +30,8 @@ const SOCIAL_YEARS = Object.keys(tariffConfig.socialContributions)
   .map(Number)
   .sort((a, b) => a - b);
 const JSZ_RATES = tariffConfig.jahressonderzahlungTvl as Record<string, number>;
+/** Vermögenswirksame Leistungen (AG-Anteil) je Monat bei Vollzeit */
+export const VWL_MONTHLY_FULL_TIME = tariffConfig.vermoegenswirksameLeistungen.employerMonthlyFullTime;
 export const DEFAULT_FORECAST_INCREASE = tariffConfig.forecastDefaults.annualIncrease;
 
 /** Monatsindex: Jahr * 12 + (Monat - 1) */
@@ -150,7 +152,11 @@ export interface ForecastMonth {
   jsz: number;
   isForecastTable: boolean;
   employerCosts: number; // anteilig zugeordnet
+  vwl: number;
   dfg: number | null;
+  dfgPublished: boolean;
+  dfgSource: string | null;
+  dfgPosition: DfgRangePosition | null;
 }
 
 export interface ForecastRow {
@@ -158,11 +164,16 @@ export interface ForecastRow {
   months: number;
   gross: number;
   employerCosts: number;
-  total: number;
+  vwl: number;
+  total: number; // Brutto + Zusatzkosten + VL
   stufen: number[];
   hasForecastTable: boolean;
   hasForecastBbg: boolean;
   dfg: number | null;
+  /** false, wenn für mindestens ein Jahr noch kein DFG-Satz veröffentlicht ist */
+  dfgPublished: boolean;
+  dfgSources: string[];
+  dfgPositions: DfgRangePosition[];
   dfgDifference: number | null; // DFG − Kosten: positiv = Überdeckung, negativ = Unterdeckung
   lines?: EmployerContributionLine[];
 }
@@ -175,10 +186,14 @@ export interface ForecastResult {
 }
 
 const dfgMonthly = (tariffType: TariffType, grade: string, stufe: number, year: number, fte: number) => {
-  const known = DFG_DATA_BY_YEAR.map((d) => d.year);
-  const y = known.includes(year) ? year : Math.max(...known.filter((k) => k <= year), Math.min(...known));
-  const r = findMatchingDFGRate(tariffType, grade, stufe, y);
-  return r ? r.monthlyRate * (fte / 100) : null;
+  const y = getDfgYear(year);
+  const r = y ? findMatchingDFGRate(tariffType, grade, stufe, year) : null;
+  return {
+    dfg: r ? (r.yearlyRate / 12) * (fte / 100) : null,
+    dfgPublished: y?.published ?? false,
+    dfgSource: y?.source ?? null,
+    dfgPosition: r ? dfgRangePosition(r, grade, stufe) : null,
+  };
 };
 
 export const calculateProjectForecast = (input: ForecastInput): ForecastResult => {
@@ -217,7 +232,8 @@ export const calculateProjectForecast = (input: ForecastInput): ForecastResult =
       jsz,
       isForecastTable: sal?.isForecast ?? false,
       employerCosts: 0,
-      dfg: dfgMonthly(tariffType, grade, st, yearOf(mi), ftePercentage),
+      vwl: VWL_MONTHLY_FULL_TIME * fte,
+      ...dfgMonthly(tariffType, grade, st, yearOf(mi), ftePercentage),
     });
   }
 
@@ -291,6 +307,7 @@ export const calculateProjectForecast = (input: ForecastInput): ForecastResult =
   const total = buildRow("Gesamte Laufzeit", months, {
     gross,
     employerCosts,
+    vwl: roundCent(calendarYears.reduce((s, r) => s + r.vwl, 0)),
     hasForecastBbg: calendarYears.some((r) => r.hasForecastBbg),
   });
 
@@ -300,9 +317,10 @@ export const calculateProjectForecast = (input: ForecastInput): ForecastResult =
 function buildRow(
   label: string,
   ms: ForecastMonth[],
-  o: { gross: number; employerCosts: number; hasForecastBbg: boolean; lines?: EmployerContributionLine[] },
+  o: { gross: number; employerCosts: number; vwl?: number; hasForecastBbg: boolean; lines?: EmployerContributionLine[] },
 ): ForecastRow {
-  const total = roundCent(o.gross + o.employerCosts);
+  const vwl = o.vwl ?? roundCent(ms.reduce((s, m) => s + m.vwl, 0));
+  const total = roundCent(o.gross + o.employerCosts + vwl);
   const dfgKnown = ms.every((m) => m.dfg !== null);
   const dfg = dfgKnown && ms.length ? roundCent(ms.reduce((s, m) => s + (m.dfg ?? 0), 0)) : null;
   return {
@@ -310,11 +328,15 @@ function buildRow(
     months: ms.length,
     gross: o.gross,
     employerCosts: o.employerCosts,
+    vwl,
     total,
     stufen: [...new Set(ms.map((m) => m.stufe))],
     hasForecastTable: ms.some((m) => m.isForecastTable),
     hasForecastBbg: o.hasForecastBbg,
     dfg,
+    dfgPublished: ms.every((m) => m.dfgPublished),
+    dfgSources: [...new Set(ms.map((m) => m.dfgSource).filter((x): x is string => !!x))],
+    dfgPositions: [...new Set(ms.map((m) => m.dfgPosition).filter((x): x is DfgRangePosition => !!x))],
     dfgDifference: dfg === null ? null : roundCent(dfg - total),
     lines: o.lines,
   };

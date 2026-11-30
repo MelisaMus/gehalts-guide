@@ -1,5 +1,11 @@
-// DFG Personnel Rates (Personalmittelsätze)
-// These rates include employer's share, social security contributions, and Jahressonderzahlung
+// DFG-Personalmittelsätze – Quelle der Werte: scripts/tariff-config.json → dfgRates
+import tariffConfig from "../../scripts/tariff-config.json";
+
+export interface DFGRange {
+  tariffType: "TVL" | "AERZTE";
+  from: [string, number];
+  to: [string, number];
+}
 
 export interface DFGRate {
   category: string;
@@ -7,116 +13,82 @@ export interface DFGRate {
   monthlyRate: number;
   tariffOrientation: string;
   description: string;
+  range?: DFGRange;
 }
 
 export interface DFGYearlyData {
   year: number;
+  source: string;
   rates: DFGRate[];
 }
 
-// DFG 2025 and 2026 rates are identical
-const DFG_RATES: DFGRate[] = [
-  {
-    category: "Professur",
-    yearlyRate: 123600,
-    monthlyRate: 10300,
-    tariffOrientation: "W-Besoldung",
-    description: "Professur"
-  },
-  {
-    category: "Emmy Noether/Heisenberg",
-    yearlyRate: 102300,
-    monthlyRate: 8525,
-    tariffOrientation: "E 14 Stufe 5 bis E 15 Stufe 4",
-    description: "Emmy Noether-Gruppenleitung/Heisenberg-Förderung"
-  },
-  {
-    category: "Postdoc",
-    yearlyRate: 88200,
-    monthlyRate: 7350,
-    tariffOrientation: "E 13 Stufe 3 bis E 14 Stufe 2",
-    description: "Postdoktorand/in und Vergleichbare (promoviert, mind. 3 Jahre Berufserfahrung)"
-  },
-  {
-    category: "Ärztliche wissenschaftliche MA",
-    yearlyRate: 111000,
-    monthlyRate: 9250,
-    tariffOrientation: "Ä 1 Stufe 2 bis Ä 2 Stufe 1",
-    description: "Ärztliche wissenschaftliche Mitarbeiter/in (TV-Ärzte)"
-  },
-  {
-    category: "Doktorand",
-    yearlyRate: 81600,
-    monthlyRate: 6800,
-    tariffOrientation: "E 13 Stufe 2 bis E 14 Stufe 1",
-    description: "Doktorand/in und Vergleichbare (Promovierende, weniger als 3 Jahre Berufserfahrung)"
-  },
-  {
-    category: "Sonstige wissenschaftliche MA",
-    yearlyRate: 67200,
-    monthlyRate: 5600,
-    tariffOrientation: "E 9 bis E 12",
-    description: "Sonstige wissenschaftliche Mitarbeiter/in (Bachelorabschluss)"
-  },
-  {
-    category: "Nichtwissenschaftliche MA",
-    yearlyRate: 60000,
-    monthlyRate: 5000,
-    tariffOrientation: "E 2 Stufe 1 bis E 9 Stufe 2",
-    description: "Nichtwissenschaftliche Mitarbeiter/in (technisch/administrativ)"
-  }
-];
+type RawRate = Omit<DFGRate, "monthlyRate">;
+const RAW = tariffConfig.dfgRates as unknown as Record<string, { source: string; rates: RawRate[] } | string>;
 
-export const DFG_DATA_BY_YEAR: DFGYearlyData[] = [
-  { year: 2025, rates: DFG_RATES },
-  { year: 2026, rates: DFG_RATES }
-];
+export const DFG_DATA_BY_YEAR: DFGYearlyData[] = Object.entries(RAW)
+  .filter(([k]) => /^\d{4}$/.test(k))
+  .map(([k, v]) => {
+    const y = v as { source: string; rates: RawRate[] };
+    return {
+      year: Number(k),
+      source: y.source,
+      rates: y.rates.map((r) => ({ ...r, monthlyRate: r.yearlyRate / 12 })),
+    };
+  })
+  .sort((a, b) => a.year - b.year);
 
-// Find matching DFG category based on tariff type and grade
-export const findMatchingDFGRate = (
-  tariffType: string,
-  grade: string,
-  stufe: number,
-  year: number
-): DFGRate | null => {
-  const yearData = DFG_DATA_BY_YEAR.find(data => data.year === year);
+/** DFG-Satztabelle für ein Jahr; ohne veröffentlichten Satz: letzter bekannter (published = false). */
+export const getDfgYear = (year: number): (DFGYearlyData & { requestedYear: number; published: boolean }) | null => {
+  if (!DFG_DATA_BY_YEAR.length) return null;
+  const exact = DFG_DATA_BY_YEAR.find((d) => d.year === year);
+  if (exact) return { ...exact, requestedYear: year, published: true };
+  const earlier = DFG_DATA_BY_YEAR.filter((d) => d.year < year);
+  const d = earlier.length ? earlier[earlier.length - 1] : DFG_DATA_BY_YEAR[0];
+  return { ...d, requestedYear: year, published: false };
+};
+
+const GRADE_ORDER = ["E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "E9a", "E9b", "E10", "E11", "E12", "E13", "E14", "E15", "AE1", "AE2", "AE3", "AE4"];
+const ord = (grade: string, stufe: number) => GRADE_ORDER.indexOf(grade) * 10 + stufe;
+
+export type DfgRangePosition = "unteres Ende" | "innerhalb" | "oberes Ende" | "außerhalb";
+
+/** Wo liegt die Einstufung in der DFG-Spanne? */
+export const dfgRangePosition = (rate: DFGRate, grade: string, stufe: number): DfgRangePosition | null => {
+  if (!rate.range) return null;
+  const v = ord(grade, stufe);
+  const lo = ord(...rate.range.from);
+  const hi = ord(...rate.range.to);
+  if (v < lo || v > hi) return "außerhalb";
+  if (v === lo) return "unteres Ende";
+  if (v === hi) return "oberes Ende";
+  return "innerhalb";
+};
+
+// Passende DFG-Kategorie nach Tarif und Einstufung
+export const findMatchingDFGRate = (tariffType: string, grade: string, stufe: number, year: number): DFGRate | null => {
+  const yearData = getDfgYear(year);
   if (!yearData) return null;
+  const by = (c: string) => yearData.rates.find((r) => r.category === c) || null;
 
-  // TV-L matching logic
   if (tariffType === "TVL") {
     if (grade === "E13") {
-      if (stufe === 2) return yearData.rates.find(r => r.category === "Doktorand") || null;
-      if (stufe >= 3) return yearData.rates.find(r => r.category === "Postdoc") || null;
+      if (stufe === 2) return by("Doktorand");
+      if (stufe >= 3) return by("Postdoc");
     }
     if (grade === "E14") {
-      if (stufe === 1) return yearData.rates.find(r => r.category === "Doktorand") || null;
-      if (stufe >= 2) return yearData.rates.find(r => r.category === "Postdoc") || null;
+      if (stufe === 1) return by("Doktorand");
+      return by("Postdoc");
     }
-    if (grade === "E15") {
-      if (stufe >= 4) return yearData.rates.find(r => r.category === "Emmy Noether/Heisenberg") || null;
-      return yearData.rates.find(r => r.category === "Postdoc") || null;
-    }
-    if (["E9", "E9a", "E9b", "E10", "E11", "E12"].includes(grade)) {
-      return yearData.rates.find(r => r.category === "Sonstige wissenschaftliche MA") || null;
-    }
-    if (["E2", "E3", "E4", "E5", "E6", "E7", "E8"].includes(grade)) {
-      return yearData.rates.find(r => r.category === "Nichtwissenschaftliche MA") || null;
-    }
+    if (grade === "E15") return stufe >= 4 ? by("Emmy Noether/Heisenberg") : by("Postdoc");
+    if (["E9a", "E9b", "E10", "E11", "E12"].includes(grade)) return by("Sonstige wissenschaftliche MA");
+    if (["E2", "E3", "E4", "E5", "E6", "E7", "E8"].includes(grade)) return by("Nichtwissenschaftliche MA");
   }
 
-  // TV-Ärzte matching logic
   if (tariffType === "AERZTE") {
-    if (grade === "AE1" && stufe >= 2) {
-      return yearData.rates.find(r => r.category === "Ärztliche wissenschaftliche MA") || null;
-    }
-    if (grade === "AE2" && stufe === 1) {
-      return yearData.rates.find(r => r.category === "Ärztliche wissenschaftliche MA") || null;
-    }
+    if ((grade === "AE1" && stufe >= 2) || (grade === "AE2" && stufe === 1)) return by("Ärztliche wissenschaftliche MA");
   }
-
   return null;
 };
 
-export const getDFGYearlyRate = (dfgRate: DFGRate, ftePercentage: number): number => {
-  return dfgRate.yearlyRate * (ftePercentage / 100);
-};
+export const getDFGYearlyRate = (dfgRate: DFGRate, ftePercentage: number): number =>
+  dfgRate.yearlyRate * (ftePercentage / 100);

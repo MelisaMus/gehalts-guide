@@ -1,1 +1,2 @@
 - Multi-year forecast lives in src/utils/forecast.ts and reads tariffPeriods/socialContributions/forecastDefaults from scripts/tariff-config.json; the single calculation (calculations.ts) stays independent. Why: forecast is month-based with validity periods, the single calc is a one-year snapshot.
+- DFG rates live in scripts/tariff-config.json → dfgRates (per year, with source and grade range); dfgData.ts only reads them. Years without published rates fall back to the latest known year, flagged unpublished. Why: one editable source of truth for yearly DFG updates.

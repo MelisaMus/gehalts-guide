@@ -11,6 +11,7 @@ import {
   AdditionalCostRates,
   CostMode,
   formatContributionBasis,
+  JSZ_AERZTE_LABEL,
 } from "@/utils/calculations";
 import { CostModeSettings } from "./CostModeSettings";
 import { InfoTooltip } from "./InfoTooltip";
@@ -57,6 +58,9 @@ export const ResultsDisplay = ({
     [tariffType, currentYear, grade, stufe, baseResult, costMode, additionalRates],
   );
   const isFull = result.costMode === "full";
+  const isAerzte = tariffType === "AERZTE";
+  // Erster Arbeitgeber-Schritt: TV-L mit JSZ und TV-Ärzte (JSZ entfällt) haben je 5 vorangehende Schritte
+  const stepOffset = result.jahressonderzahlung > 0 || isAerzte ? 6 : 5;
 
   const handleExport = () => {
     exportResultsToPdf({ result, tariffType, year: currentYear, grade, gradeLabel, stufe });
@@ -227,11 +231,19 @@ export const ResultsDisplay = ({
               </span>
             </li>
           )}
+          {isAerzte && (
+            <li className="flex flex-col gap-1 p-3 rounded-lg bg-accent/10 border border-accent/20">
+              <div className="flex justify-between gap-2">
+                <span className="font-medium text-foreground">4. {JSZ_AERZTE_LABEL}</span>
+                <span className="font-mono font-semibold text-foreground">{formatCurrency(0)}</span>
+              </div>
+            </li>
+          )}
           <li className="flex flex-col gap-1 p-3 rounded-lg bg-muted/40 border border-border">
             <div className="flex justify-between gap-2">
               <span className="font-medium text-foreground">
-                {result.jahressonderzahlung > 0 ? "5" : "4"}. Bruttosumme (Jahr inkl. Jahressonderzahlung (JSZ))
-                <InfoTooltip text={glossary.jsz} label="Jahressonderzahlung" className="ml-1" />
+                {stepOffset - 1}. {isAerzte ? "Jahresbrutto" : "Bruttosumme (Jahr inkl. Jahressonderzahlung (JSZ))"}
+                {!isAerzte && <InfoTooltip text={glossary.jsz} label="Jahressonderzahlung" className="ml-1" />}
               </span>
               <span className="font-mono font-semibold text-foreground">{formatCurrency(result.totalGrossWithBonus)}</span>
             </div>
@@ -242,7 +254,7 @@ export const ResultsDisplay = ({
                 <li key={line.key} className="flex flex-col gap-1 p-3 rounded-lg bg-accent/10 border border-accent/20">
                   <div className="flex justify-between gap-2">
                     <span className="font-medium text-foreground">
-                      {(result.jahressonderzahlung > 0 ? 6 : 5) + idx}. {line.label} ({formatContributionBasis(line)})
+                      {stepOffset + idx}. {line.label} ({formatContributionBasis(line, !isAerzte)})
                       {contributionGlossary[line.key] && (
                         <InfoTooltip
                           text={glossary[contributionGlossary[line.key]!]}
@@ -261,8 +273,8 @@ export const ResultsDisplay = ({
                     {line.ceilingYearly !== null
                       ? line.capped
                         ? ` (gedeckelt, ${line.ceilingLabel} ${formatCurrency(line.ceilingYearly)})`
-                        : ` (Jahr inkl. JSZ, ${line.ceilingLabel} ${formatCurrency(line.ceilingYearly)})`
-                      : " (Jahr inkl. JSZ, ohne Deckelung)"}{" "}
+                        : ` (${isAerzte ? "Jahresbrutto" : "Jahr inkl. JSZ"}, ${line.ceilingLabel} ${formatCurrency(line.ceilingYearly)})`
+                      : isAerzte ? " (Jahresbrutto, ohne Deckelung)" : " (Jahr inkl. JSZ, ohne Deckelung)"}{" "}
                     × {line.rate}
                   </span>
                   {line.note && <span className="text-xs text-muted-foreground italic">{line.note}</span>}
@@ -271,7 +283,7 @@ export const ResultsDisplay = ({
               <li className="flex flex-col gap-1 p-3 rounded-lg bg-accent/10 border border-accent/20">
                 <div className="flex justify-between gap-2">
                   <span className="font-medium text-foreground">
-                    {(result.jahressonderzahlung > 0 ? 6 : 5) + result.employerShareBreakdown.length}. {result.employerShareLabel}
+                    {stepOffset + result.employerShareBreakdown.length}. {result.employerShareLabel}
                     <span className="text-xs text-muted-foreground ml-1">
                       (effektiv {formatPercentage(result.employerShareRate * 100)})
                     </span>

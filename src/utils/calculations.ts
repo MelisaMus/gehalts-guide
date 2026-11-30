@@ -205,10 +205,18 @@ const fmtDe = (n: number) =>
   new Intl.NumberFormat("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
 
 /** z. B. "9,30 % auf 59.324,12 € – Jahr inkl. JSZ" bzw. "8,75 % auf 69.750,00 € – gedeckelt, BBG KV" */
-export const formatContributionBasis = (line: EmployerContributionLine): string =>
+export const formatContributionBasis = (line: EmployerContributionLine, withJsz = true): string =>
   `${fmtDe(line.rate * 100)} % auf ${fmtDe(line.baseYearly)} € – ${
-    line.capped ? `gedeckelt, ${line.ceilingLabel}` : "Jahr inkl. JSZ"
+    line.capped ? `gedeckelt, ${line.ceilingLabel}` : withJsz ? "Jahr inkl. JSZ" : "Jahresbrutto"
   }`;
+
+/** Bezeichnung der Bruttosumme: TV-L inkl. JSZ, TV-Ärzte nur Jahresbrutto. */
+export const grossSumLabel = (r: CalculationResult): string =>
+  r.jahressonderzahlungRate !== undefined ? "Bruttosumme (Jahr inkl. JSZ)" : "Jahresbrutto";
+
+export const JSZ_AERZTE_LABEL = "Jahressonderzahlung: entfällt (§ 20 TV-Ärzte)";
+export const VERSORGUNGSWERK_NOTE =
+  "Bei Befreiung von der gesetzlichen Rentenversicherung zugunsten eines berufsständischen Versorgungswerks wird der Arbeitgeberanteil in gleicher Höhe an das Versorgungswerk gezahlt.";
 
 export const calculatePersonnelCosts = (
   tariffType: TariffType,
@@ -259,8 +267,8 @@ export const calculatePersonnelCosts = (
     configVersion: TARIFF_CONFIG_VERSION,
     configLastUpdated: TARIFF_CONFIG_LAST_UPDATED,
     tariffVersion: yearSources.version,
-    effectiveFrom: yearSources.effectiveFrom,
-    effectiveTo: yearSources.effectiveTo,
+    effectiveFrom: (tariffType === "TVL" ? yearSources.tvlTable : yearSources.aerzteTable).effectiveFrom ?? yearSources.effectiveFrom,
+    effectiveTo: (tariffType === "TVL" ? yearSources.tvlTable : yearSources.aerzteTable).effectiveTo ?? yearSources.effectiveTo,
     retrievedAt: yearSources.retrievedAt,
     tariffTable: tariffType === "TVL" ? yearSources.tvlTable : yearSources.aerzteTable,
     jsz: tariffType === "TVL" ? yearSources.jsz : undefined,

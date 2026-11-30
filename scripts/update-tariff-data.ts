@@ -248,7 +248,7 @@ function buildTariffSourcesBlock(config: Config): string {
     effectiveTo: ${j(ys.effectiveTo)},
     retrievedAt: ${j(ys.retrievedAt)},
     tvlTable: { url: ${j(s.tvlTable.url)}, note: ${j(s.tvlTable.note)} },
-    aerzteTable: { url: ${j(s.aerzteTable.url)}, note: ${j(s.aerzteTable.note)} },
+    aerzteTable: { url: ${j(s.aerzteTable.url)}, note: ${j(s.aerzteTable.note)}${s.aerzteTable.effectiveFrom ? `, effectiveFrom: ${j(s.aerzteTable.effectiveFrom)}, effectiveTo: ${j(s.aerzteTable.effectiveTo)}` : ""} },
     jsz: { url: ${j(s.jsz.url)}, note: ${j(s.jsz.note)} },
     employerShare: { url: ${j(s.employerShare.url)}, note: ${j(s.employerShare.note)} },
   },`;

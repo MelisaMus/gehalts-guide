@@ -152,6 +152,22 @@ describe("Bemessungsgrundlage: Jahresbrutto inkl. JSZ, BBG als Jahreswerte", () 
 });
 
 describe("TV-Ärzte: gleiche Logik", () => {
+  it("Referenz – TV-Ärzte 2026, Ä 2 Stufe 1, 100 %", () => {
+    const r = calculatePersonnelCosts("AERZTE", 2026, "AE2", 1, 100, "full")!;
+    near(r.totalGrossWithBonus, 91748.64);
+    near(r.employerShare, 22919.19);
+    near(r.totalPersonnelCost, 114667.83);
+    expect(r.jahressonderzahlung).toBe(0);
+  });
+
+  it("Gültigkeit TV-Ärzte 2026: 01.04.2026 – 31.08.2027", () => {
+    const r = calculatePersonnelCosts("AERZTE", 2026, "AE2", 1, 100)!;
+    expect(r.sources.effectiveFrom).toBe("2026-04-01");
+    expect(r.sources.effectiveTo).toBe("2027-08-31");
+    expect(r.sources.tariffTable.note).not.toContain("Projektion");
+    expect(calculatePersonnelCosts("TVL", 2026, "E13", 1, 100)!.sources.effectiveTo).toBe("2027-02-28");
+  });
+
   for (const grade of ["AE1", "AE2", "AE3", "AE4"]) {
     it(`${grade}: keine JSZ, Basis = 12 × Monatsentgelt`, () => {
       const entry = getTariffEntry("AERZTE", 2026, grade)!;

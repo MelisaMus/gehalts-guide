@@ -1,5 +1,5 @@
 import ExcelJS from "exceljs";
-import { CalculationResult, formatPercentage } from "./calculations";
+import { CalculationResult, formatPercentage, grossSumLabel, JSZ_AERZTE_LABEL } from "./calculations";
 import { getTariffEntry, TariffType } from "@/data/tariffData";
 
 interface ExportContext {
@@ -77,7 +77,7 @@ export const exportResultsToXlsx = async ({
     ...(result.jahressonderzahlungRate !== undefined
       ? ([["JSZ-Prozentsatz (§ 20 TV-L)", `${formatPercentage(result.jahressonderzahlungRate)}`]] as [string, string][])
       : []),
-    ["Bruttosumme (Jahr inkl. JSZ)", result.totalGrossWithBonus],
+    [grossSumLabel(result), result.totalGrossWithBonus],
     [`${shareLabel} – effektiver Satz`, `${formatPercentage(result.employerShareRate * 100)}`],
     [`${shareLabel} (Betrag)`, result.employerShare],
     ["Gesamte Personalkosten (jährlich)", result.totalPersonnelCost],
@@ -117,7 +117,8 @@ export const exportResultsToXlsx = async ({
       amount: result.jahressonderzahlung,
     });
   }
-  stepRows.push({ n: n++, desc: "Bruttosumme (Jahr inkl. JSZ)", formula: "Jahresbrutto + JSZ", amount: result.totalGrossWithBonus });
+  if (tariffType === "AERZTE") stepRows.push({ n: n++, desc: JSZ_AERZTE_LABEL, formula: "—", amount: 0 });
+  stepRows.push({ n: n++, desc: grossSumLabel(result), formula: tariffType === "TVL" ? "Jahresbrutto + JSZ" : "12 × Monatsentgelt", amount: result.totalGrossWithBonus });
   if (result.employerShareBreakdown) {
     result.employerShareBreakdown.forEach((line) => {
       stepRows.push({

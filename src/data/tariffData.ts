@@ -23,6 +23,9 @@ export interface YearlyTariffData {
 export interface TariffSourceRef {
   url: string;
   note: string;
+  /** Optional abweichender Gültigkeitszeitraum dieser Tabelle (z. B. TV-Ärzte). */
+  effectiveFrom?: string;
+  effectiveTo?: string;
 }
 
 // Full set of source references for one tariff year.
@@ -60,7 +63,7 @@ export const TARIFF_SOURCES: Record<number, TariffYearSources> = {
     effectiveTo: "2027-02-28",
     retrievedAt: "2026-07-29",
     tvlTable: { url: "https://oeffentlicher-dienst.info/c/t/rechner/tv-l/tr/2025?id=tv-l-2026&matrix=1", note: "TV-L Tabellenentgelte 2026 (gültig 01.04.2026 – 28.02.2027)." },
-    aerzteTable: { url: "https://oeffentlicher-dienst.info/c/t/rechner/aerzte/uniklinik?id=tv-aerzte-2026&matrix=12", note: "TV-Ärzte Uniklinik 2026 (Projektion, ~3 % Steigerung)." },
+    aerzteTable: { url: "https://oeffentlicher-dienst.info/c/t/rechner/aerzte/uniklinik?id=tv-aerzte-2026&matrix=12", note: "Amtliche Entgelttabelle TV-Ärzte (Änderungstarifvertrag Nr. 10), gültig 01.04.2026 – 31.08.2027, Monatsbeträge bei 40 Wochenstunden.", effectiveFrom: "2026-04-01", effectiveTo: "2027-08-31" },
     jsz: { url: "https://oeffentlicher-dienst.info/tv-l/allg/jsz.html", note: "§ 20 TV-L, seit Tarifrunde 2019 auf Stand 2018 eingefroren. Effektive Prozentsätze bezogen auf Tabelle 2021." },
     employerShare: { url: "https://oeffentlicher-dienst.info/lohnnebenkosten/", note: "Arbeitgeberanteile je SV-Zweig (RV, ALV, KV, PV), gedeckelt auf die Jahres-BBG; Basis Jahresbrutto inkl. JSZ." },
   },
@@ -122,7 +125,7 @@ const TVL_2026: TariffEntry[] = [
 ];
 
 // TV-Ärzte 2026 Tariff Data (University Clinics) – offizielle Werte
-// Gültig 01.04.2026 – 31.05.2027
+// Gültig 01.04.2026 – 31.08.2027
 // Quelle: https://oeffentlicher-dienst.info/c/t/rechner/aerzte/uniklinik?id=tv-aerzte-2026&matrix=12
 // Jahreswerte durch 12 geteilt (kaufmännisch gerundet auf 2 Nachkommastellen)
 const TV_AERZTE_2026: TariffEntry[] = [

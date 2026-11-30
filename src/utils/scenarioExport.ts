@@ -1,7 +1,7 @@
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import { registerPdfFont, PDF_FONT } from "./pdfFonts";
-import { CalculationResult, formatCurrency, formatPercentage, formatContributionBasis } from "./calculations";
+import { CalculationResult, formatCurrency, formatPercentage, formatContributionBasis, grossSumLabel, JSZ_AERZTE_LABEL, VERSORGUNGSWERK_NOTE } from "./calculations";
 import { TariffType } from "@/data/tariffData";
 
 export interface ScenarioPersonExport {
@@ -243,12 +243,13 @@ export const exportScenarioToPdf = async (people: ScenarioPersonExport[]) => {
         `+ ${formatCurrency(r.jahressonderzahlung)}`,
       ]);
     }
-    rows.push([`${step++}.`, "Bruttosumme (Jahr inkl. JSZ)", formatCurrency(r.totalGrossWithBonus)]);
+    if (p.tariffType === "AERZTE") rows.push([`${step++}.`, JSZ_AERZTE_LABEL, formatCurrency(0)]);
+    rows.push([`${step++}.`, grossSumLabel(r), formatCurrency(r.totalGrossWithBonus)]);
     if (r.employerShareBreakdown?.length) {
       r.employerShareBreakdown.forEach((l) => {
         rows.push([
           `${step++}.`,
-          `${l.label} (${formatContributionBasis(l)})`,
+          `${l.label} (${formatContributionBasis(l, p.tariffType === "TVL")})`,
           `+ ${formatCurrency(l.yearlyAmount)}`,
         ]);
       });
@@ -318,6 +319,7 @@ export const exportScenarioToPdf = async (people: ScenarioPersonExport[]) => {
   const sources = [
     ...configLines,
     ...perYearLines,
+    ...(people.some((p) => p.result && p.tariffType === "AERZTE") ? [`TV-Ärzte: ${VERSORGUNGSWERK_NOTE}`] : []),
     "Hinweis: Berechnung zur Orientierung, ohne Gewähr. Individuelle Beiträge können abweichen.",
   ];
   let y = sourcesY + 14;

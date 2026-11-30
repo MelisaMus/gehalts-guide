@@ -3,7 +3,7 @@ import autoTable from "jspdf-autotable";
 import { CalculationResult, formatCurrency, formatPercentage, formatContributionBasis } from "./calculations";
 import { getTariffEntry, TariffType } from "@/data/tariffData";
 import { registerPdfFont, PDF_FONT, pct, eur, deDate } from "./pdfFonts";
-import { getSocialContributionConfig } from "./calculations";
+import { getSocialContributionConfig, grossSumLabel, JSZ_AERZTE_LABEL, VERSORGUNGSWERK_NOTE } from "./calculations";
 
 interface ExportContext {
   result: CalculationResult;
@@ -92,17 +92,19 @@ export const exportResultsToPdf = async ({
       `Jahressonderzahlung (${formatPercentage(result.jahressonderzahlungRate)} × Monatsentgelt)`,
       `+ ${formatCurrency(result.jahressonderzahlung)}`,
     ]);
+  } else if (tariffType === "AERZTE") {
+    steps.push([`${step++}.`, JSZ_AERZTE_LABEL, formatCurrency(0)]);
   }
   steps.push([
     `${step++}.`,
-    "Bruttosumme (Jahr inkl. JSZ)",
+    grossSumLabel(result),
     formatCurrency(result.totalGrossWithBonus),
   ]);
   if (result.employerShareBreakdown) {
     result.employerShareBreakdown.forEach((line) => {
       steps.push([
         `${step++}.`,
-        `${line.label} (${formatContributionBasis(line)})`,
+        `${line.label} (${formatContributionBasis(line, tariffType === "TVL")})`,
         `+ ${formatCurrency(line.yearlyAmount)}`,
       ]);
     });
@@ -197,7 +199,8 @@ export const exportResultsToPdf = async ({
     `Tarifentgelte: ${src.tariffTable.url} – ${src.tariffTable.note}`,
     ...(src.jsz ? [`Jahressonderzahlung: ${src.jsz.url} – ${src.jsz.note}`] : []),
     `Verwendete Arbeitgeber-Beitragssätze ${year}: RV ${pct(sc.employerRates.rv)}, ALV ${pct(sc.employerRates.alv)}, KV ${pct(sc.employerRates.kv)}, PV ${pct(sc.employerRates.pv)}.`,
-    `Beitragsbemessungsgrenzen ${year} (Jahr): RV/ALV ${eur(sc.bbgRvAlvYearly)}, KV/PV ${eur(sc.bbgKvPvYearly)}. Bemessungsgrundlage: Jahresbrutto inkl. JSZ.`,
+    `Beitragsbemessungsgrenzen ${year} (Jahr): RV/ALV ${eur(sc.bbgRvAlvYearly)}, KV/PV ${eur(sc.bbgKvPvYearly)}. Bemessungsgrundlage: ${tariffType === "TVL" ? "Jahresbrutto inkl. JSZ" : "Jahresbrutto"}.`,
+    ...(tariffType === "AERZTE" ? [VERSORGUNGSWERK_NOTE] : []),
     `Lohnnebenkosten (Hintergrund): ${src.employerShare.url}`,
     "Hinweis: Berechnung zur Orientierung, ohne Gewähr. Individuelle Beiträge (z. B. VBL, KV-Zusatzbeitrag) können abweichen.",
   ];

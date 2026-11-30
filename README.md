@@ -1,8 +1,12 @@
-# GehaltsGuide – Digitaler Personalkostenrechner
+# Gehalts-Guide – Personalkostenrechner TV-L / TV-Ärzte
 
-Ein modernes Web-Tool zur Berechnung der vollständigen Arbeitgeberkosten für deutsche Tarifverträge im öffentlichen Dienst. Die Anwendung deckt die Tarifverträge **TV-L** und **TV-Ärzte (Unikliniken)** für das Jahr **2026** ab und bietet sowohl Einzel- als auch Szenario-Rechnungen für mehrere Mitarbeitende.
+🔗 **[Live-Demo ansehen](https://gehalts-guide.vercel.app)**
 
-**Live-Version:** https://gehalts-guide.lovable.app
+**Problem:** Personalkostenplanung für Drittmittelanträge lief über
+fehleranfällige Excel-Tabellen.
+**Lösung:** Webrechner mit aktuellen Tabellenwerten, Arbeitgeberanteilen
+und Jahresprojektion.
+**Für wen:** Verwaltung, Projektleitungen, Personalcontrolling.
 
 ---
 

@@ -6,6 +6,7 @@ import {
   TARIFF_CONFIG_LAST_UPDATED,
   TariffSourceRef,
 } from "@/data/tariffData";
+import tariffConfig from "../../scripts/tariff-config.json";
 import { findMatchingDFGRate, getDFGYearlyRate, type DFGRate } from "@/data/dfgData";
 
 export interface CalculationSources {
@@ -24,8 +25,9 @@ export interface EmployerContributionLine {
   key: "rv" | "alv" | "kv" | "pv" | "vbl" | "bg" | "u2" | "insolvenzgeld" | "u1";
   label: string;
   rate: number; // Arbeitgeber-Beitragssatz
-  ceilingMonthly: number | null; // Beitragsbemessungsgrenze (monatlich), null = keine Deckelung
-  baseMonthly: number; // tatsächlich herangezogene Bemessungsbasis (ggf. gedeckelt)
+  ceilingYearly: number | null; // Beitragsbemessungsgrenze (JAHR), null = keine Deckelung
+  ceilingLabel: string | null; // z. B. "BBG KV"
+  baseYearly: number; // herangezogene Jahres-Bemessungsbasis inkl. JSZ (ggf. gedeckelt)
   capped: boolean;
   monthlyAmount: number;
   yearlyAmount: number;
@@ -100,32 +102,44 @@ export interface CalculationResult {
 // @generated:employer-share-end
 
 // ---------------------------------------------------------------------------
-// Sozialversicherung 2026 – Beitragsbemessungsgrenzen (BBG) & Arbeitgebersätze
-//
-// WICHTIG: Diese Werte sind NICHT dauerhaft gültig. Die BBG werden jährlich per
-// Sozialversicherungs-Rechengrößenverordnung (SVRechGrV, BMAS) neu festgesetzt;
-// die Beitragssätze (insb. KV-Zusatzbeitrag) ändern sich ebenfalls jährlich.
-// Quelle: https://www.bmas.de/DE/Service/Gesetze-und-Gesetzesvorhaben/sozialversicherungsrechengroessenverordnung-2026.html
-// Bei einem Jahreswechsel müssen die Werte hier (bzw. in scripts/tariff-config.json
-// unter "socialContributions") aktualisiert werden.
+// Sozialversicherung – Beitragsbemessungsgrenzen (BBG, JAHRESwerte) & Arbeitgebersätze
+// Zentral gepflegt in scripts/tariff-config.json unter "socialContributions" (pro Jahr).
+// Bemessungsgrundlage ist das Jahresbrutto INKL. Jahressonderzahlung.
 // ---------------------------------------------------------------------------
-export const SOCIAL_CONTRIBUTIONS_YEAR = 2026;
-export const BBG_RV_ALV_MONTHLY = 8450; // Renten-/Arbeitslosenversicherung
-export const BBG_KV_PV_MONTHLY = 5812.5; // Kranken-/Pflegeversicherung
+interface SocialYearConfig {
+  version: string;
+  bbgRvAlvYearly: number;
+  bbgKvPvYearly: number;
+  employerRates: { rv: number; alv: number; kv: number; pv: number };
+}
+const SOCIAL_BY_YEAR: Record<string, SocialYearConfig> = Object.fromEntries(
+  Object.entries(tariffConfig.socialContributions).filter(([k]) => /^\d{4}$/.test(k))
+) as Record<string, SocialYearConfig>;
+
+export const getSocialContributionConfig = (year?: number): SocialYearConfig => {
+  if (year !== undefined && SOCIAL_BY_YEAR[String(year)]) return SOCIAL_BY_YEAR[String(year)];
+  const latest = Object.keys(SOCIAL_BY_YEAR).sort().pop()!;
+  return SOCIAL_BY_YEAR[latest];
+};
+
+export const SOCIAL_CONTRIBUTIONS_YEAR = Number(Object.keys(SOCIAL_BY_YEAR).sort().pop());
+export const BBG_RV_ALV_YEARLY = getSocialContributionConfig().bbgRvAlvYearly;
+export const BBG_KV_PV_YEARLY = getSocialContributionConfig().bbgKvPvYearly;
 
 interface ContributionSpec {
   key: EmployerContributionLine["key"];
   label: string;
   rate: number;
   ceiling: number | null;
+  ceilingLabel: string | null;
   note?: string;
 }
 
-const EMPLOYER_CONTRIBUTION_RATES: ContributionSpec[] = [
-  { key: "rv", label: "Rentenversicherung", rate: 0.093, ceiling: BBG_RV_ALV_MONTHLY },
-  { key: "alv", label: "Arbeitslosenversicherung", rate: 0.013, ceiling: BBG_RV_ALV_MONTHLY },
-  { key: "kv", label: "Krankenversicherung", rate: 0.0855, ceiling: BBG_KV_PV_MONTHLY },
-  { key: "pv", label: "Pflegeversicherung", rate: 0.018, ceiling: BBG_KV_PV_MONTHLY },
+const statutorySpecs = (sc: SocialYearConfig): ContributionSpec[] => [
+  { key: "rv", label: "Rentenversicherung", rate: sc.employerRates.rv, ceiling: sc.bbgRvAlvYearly, ceilingLabel: "BBG RV" },
+  { key: "alv", label: "Arbeitslosenversicherung", rate: sc.employerRates.alv, ceiling: sc.bbgRvAlvYearly, ceilingLabel: "BBG RV" },
+  { key: "kv", label: "Krankenversicherung", rate: sc.employerRates.kv, ceiling: sc.bbgKvPvYearly, ceilingLabel: "BBG KV" },
+  { key: "pv", label: "Pflegeversicherung", rate: sc.employerRates.pv, ceiling: sc.bbgKvPvYearly, ceilingLabel: "BBG KV" },
 ];
 
 export const VBL_NOTE =
@@ -138,46 +152,60 @@ export const U1_NOTE =
 // Zusätzliche Personalzusatzkosten. WICHTIG: VBL und Berufsgenossenschaft werden auf
 // das VOLLE Monatsbrutto berechnet (keine Deckelung), U2 und Insolvenzgeldumlage
 // dagegen auf die BBG KV/PV gedeckelt.
-const additionalContributionSpecs = (rates: AdditionalCostRates): ContributionSpec[] => [
-  { key: "vbl", label: "VBL-Umlage (Zusatzversorgung)", rate: rates.vbl, ceiling: null, note: VBL_NOTE },
-  { key: "bg", label: "Berufsgenossenschaft (Unfallversicherung)", rate: rates.bg, ceiling: null, note: BG_NOTE },
-  { key: "u2", label: "Umlage U2 (Mutterschaft)", rate: rates.u2, ceiling: BBG_KV_PV_MONTHLY },
-  { key: "insolvenzgeld", label: "Insolvenzgeldumlage", rate: rates.insolvenzgeld, ceiling: BBG_KV_PV_MONTHLY },
+// VBL und Berufsgenossenschaft: volles Jahresbrutto (ungedeckelt).
+// U2, Insolvenzgeldumlage und U1: gedeckelt auf die BBG RV.
+const additionalContributionSpecs = (rates: AdditionalCostRates, sc: SocialYearConfig): ContributionSpec[] => [
+  { key: "vbl", label: "VBL-Umlage (Zusatzversorgung)", rate: rates.vbl, ceiling: null, ceilingLabel: null, note: VBL_NOTE },
+  { key: "bg", label: "Berufsgenossenschaft (Unfallversicherung)", rate: rates.bg, ceiling: null, ceilingLabel: null, note: BG_NOTE },
+  { key: "u2", label: "Umlage U2 (Mutterschaft)", rate: rates.u2, ceiling: sc.bbgRvAlvYearly, ceilingLabel: "BBG RV" },
+  { key: "insolvenzgeld", label: "Insolvenzgeldumlage", rate: rates.insolvenzgeld, ceiling: sc.bbgRvAlvYearly, ceilingLabel: "BBG RV" },
   ...(rates.includeU1
-    ? [{ key: "u1" as const, label: "Umlage U1 (Krankheit)", rate: rates.u1, ceiling: BBG_KV_PV_MONTHLY, note: U1_NOTE }]
+    ? [{ key: "u1" as const, label: "Umlage U1 (Krankheit)", rate: rates.u1, ceiling: sc.bbgRvAlvYearly, ceilingLabel: "BBG RV", note: U1_NOTE }]
     : []),
 ];
 
-const toLine = (monthlyGross: number, c: ContributionSpec): EmployerContributionLine => {
-  const baseMonthly = c.ceiling === null ? monthlyGross : Math.min(monthlyGross, c.ceiling);
-  const monthlyAmount = baseMonthly * c.rate;
+const toLine = (yearlyGross: number, c: ContributionSpec): EmployerContributionLine => {
+  const baseYearly = c.ceiling === null ? yearlyGross : Math.min(yearlyGross, c.ceiling);
+  const yearlyAmount = baseYearly * c.rate;
   return {
     key: c.key,
     label: c.label,
     rate: c.rate,
-    ceilingMonthly: c.ceiling,
-    baseMonthly,
-    capped: c.ceiling !== null && monthlyGross > c.ceiling,
-    monthlyAmount,
-    yearlyAmount: monthlyAmount * 12,
+    ceilingYearly: c.ceiling,
+    ceilingLabel: c.ceilingLabel,
+    baseYearly,
+    capped: c.ceiling !== null && yearlyGross > c.ceiling,
+    monthlyAmount: yearlyAmount / 12,
+    yearlyAmount,
     note: c.note,
   };
 };
 
-// Arbeitgeberanteil je SV-Zweig, jeweils auf die passende BBG gedeckelt.
+/**
+ * Arbeitgeberanteile je Zweig. Basis ist das JAHRESbrutto inkl. Jahressonderzahlung,
+ * gedeckelt auf die jeweilige Jahres-BBG.
+ */
 export const calculateEmployerContributions = (
-  monthlyGross: number,
+  yearlyGrossInclJsz: number,
   mode: CostMode = "statutory",
-  rates: AdditionalCostRates = DEFAULT_ADDITIONAL_COST_RATES
+  rates: AdditionalCostRates = DEFAULT_ADDITIONAL_COST_RATES,
+  year?: number
 ): { lines: EmployerContributionLine[]; monthlyTotal: number; yearlyTotal: number } => {
-  const specs =
-    mode === "full"
-      ? [...EMPLOYER_CONTRIBUTION_RATES, ...additionalContributionSpecs(rates)]
-      : EMPLOYER_CONTRIBUTION_RATES;
-  const lines = specs.map((c) => toLine(monthlyGross, c));
-  const monthlyTotal = lines.reduce((s, l) => s + l.monthlyAmount, 0);
-  return { lines, monthlyTotal, yearlyTotal: monthlyTotal * 12 };
+  const sc = getSocialContributionConfig(year);
+  const specs = mode === "full" ? [...statutorySpecs(sc), ...additionalContributionSpecs(rates, sc)] : statutorySpecs(sc);
+  const lines = specs.map((c) => toLine(yearlyGrossInclJsz, c));
+  const yearlyTotal = lines.reduce((s, l) => s + l.yearlyAmount, 0);
+  return { lines, monthlyTotal: yearlyTotal / 12, yearlyTotal };
 };
+
+const fmtDe = (n: number) =>
+  new Intl.NumberFormat("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
+
+/** z. B. "9,30 % auf 59.324,12 € (Jahr inkl. JSZ)" bzw. "8,75 % auf 69.750,00 € (gedeckelt, BBG KV)" */
+export const formatContributionBasis = (line: EmployerContributionLine): string =>
+  `${fmtDe(line.rate * 100)} % auf ${fmtDe(line.baseYearly)} € (${
+    line.capped ? `gedeckelt, ${line.ceilingLabel}` : "Jahr inkl. JSZ"
+  })`;
 
 export const calculatePersonnelCosts = (
   tariffType: TariffType,
@@ -214,7 +242,7 @@ export const calculatePersonnelCosts = (
   // Einheitliche Berechnung für BEIDE Tarifarten (TV-L und TV-Ärzte):
   // je SV-Zweig getrennt und auf die jeweilige BBG gedeckelt. Im Modus "full"
   // kommen VBL, Berufsgenossenschaft, U2, Insolvenzgeldumlage (und optional U1) hinzu.
-  const contributions = calculateEmployerContributions(monthlyGross, costMode, additionalRates);
+  const contributions = calculateEmployerContributions(totalGrossWithBonus, costMode, additionalRates, year);
   const employerShare = contributions.yearlyTotal;
   const effectiveEmployerShareRate = employerShare / totalGrossWithBonus;
 
@@ -316,7 +344,7 @@ export const calculatePersonnelCostForecast = (
       const gross = currentMonthlyGross * 12 + currentJsz;
       currentCost =
         gross +
-        calculateEmployerContributions(currentMonthlyGross, baseResult.costMode, baseResult.additionalRates)
+        calculateEmployerContributions(gross, baseResult.costMode, baseResult.additionalRates)
           .yearlyTotal;
     } else {
       currentCost = currentCost * increaseFactor;

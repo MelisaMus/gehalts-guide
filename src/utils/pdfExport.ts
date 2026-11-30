@@ -1,6 +1,6 @@
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
-import { CalculationResult, formatCurrency, formatPercentage } from "./calculations";
+import { CalculationResult, formatCurrency, formatPercentage, formatContributionBasis } from "./calculations";
 import { getTariffEntry, TariffType } from "@/data/tariffData";
 
 interface ExportContext {
@@ -99,8 +99,7 @@ export const exportResultsToPdf = ({
     result.employerShareBreakdown.forEach((line) => {
       steps.push([
         `${step++}.`,
-        `${line.label} (${(line.rate * 100).toFixed(2)} % auf ${formatCurrency(line.baseMonthly)}/Monat` +
-          `${line.ceilingMonthly === null ? ", ohne Deckelung" : line.capped ? ", gedeckelt" : ""})`,
+        `${line.label} (${formatContributionBasis(line)})`,
         `+ ${formatCurrency(line.yearlyAmount)}`,
       ]);
     });

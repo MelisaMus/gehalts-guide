@@ -53,11 +53,22 @@
     }
   },
   "jahressonderzahlungTvl": {
-    "E1": 87.43, "E2": 87.43, "E3": 87.43, "E4": 87.43,
-    "E5": 88.14, "E6": 88.14, "E7": 88.14, "E8": 88.14,
-    "E9a": 74.35, "E9b": 74.35, "E10": 74.35, "E11": 74.35,
-    "E12": 46.47, "E13": 46.47,
-    "E14": 32.53, "E15": 32.53
+    "E1": 87.43,
+    "E2": 87.43,
+    "E3": 87.43,
+    "E4": 87.43,
+    "E5": 88.14,
+    "E6": 88.14,
+    "E7": 88.14,
+    "E8": 88.14,
+    "E9a": 74.35,
+    "E9b": 74.35,
+    "E10": 74.35,
+    "E11": 74.35,
+    "E12": 46.47,
+    "E13": 46.47,
+    "E14": 32.53,
+    "E15": 32.53
   },
   "employerShareTvl": 0.28,
   "employerShareAerzte": {
@@ -67,18 +78,19 @@
     "AE4": 0.21
   },
   "socialContributions": {
-    "note": "Beitragsbemessungsgrenzen und Arbeitgeber-Beitragssätze. MÜSSEN jährlich anhand der Sozialversicherungs-Rechengrößenverordnung (SVRechGrV) aktualisiert werden.",
+    "note": "Beitragsbemessungsgrenzen (JAHRESwerte) und Arbeitgeber-Beitragssätze je Jahr. MÜSSEN jährlich anhand der SVRechGrV aktualisiert werden. Bemessungsgrundlage ist das Jahresbrutto inkl. Jahressonderzahlung. RV/ALV, U1, U2 und Insolvenzgeldumlage → BBG RV; KV/PV → BBG KV.",
     "source": "https://www.bmas.de/DE/Service/Gesetze-und-Gesetzesvorhaben/sozialversicherungsrechengroessenverordnung-2026.html",
     "2026": {
-      "version": "2026.1",
-      "bbgRvAlvMonthly": 8450,
-      "bbgKvPvMonthly": 5812.5,
+      "version": "2026.2",
+      "bbgRvAlvYearly": 101400,
+      "bbgKvPvYearly": 69750,
       "employerRates": {
         "rv": 0.093,
         "alv": 0.013,
-        "kv": 0.0855,
+        "kv": 0.0875,
         "pv": 0.018
-      }
+      },
+      "kvNote": "KV 7,30 % + halber durchschnittlicher Zusatzbeitrag 2,9 % = 8,75 %"
     }
   },
   "additionalEmployerCosts": {

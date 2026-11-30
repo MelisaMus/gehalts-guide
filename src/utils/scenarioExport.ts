@@ -1,6 +1,6 @@
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
-import { CalculationResult, formatCurrency, formatPercentage } from "./calculations";
+import { CalculationResult, formatCurrency, formatPercentage, formatContributionBasis } from "./calculations";
 import { TariffType } from "@/data/tariffData";
 
 export interface ScenarioPersonExport {
@@ -246,7 +246,7 @@ export const exportScenarioToPdf = (people: ScenarioPersonExport[]) => {
       r.employerShareBreakdown.forEach((l) => {
         rows.push([
           `${step++}.`,
-          `${l.label} (${formatPercentage(l.rate * 100)}${l.capped ? ", gedeckelt" : ""} x ${formatCurrency(l.baseMonthly)} x 12)`,
+          `${l.label} (${formatContributionBasis(l)})`,
           `+ ${formatCurrency(l.yearlyAmount)}`,
         ]);
       });

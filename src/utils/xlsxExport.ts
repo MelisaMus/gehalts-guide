@@ -123,9 +123,9 @@ export const exportResultsToXlsx = async ({
       stepRows.push({
         n: n++,
         desc: `${line.label} (${(line.rate * 100).toFixed(2)} %${
-          line.ceilingMonthly === null ? ", ohne Deckelung" : line.capped ? ", gedeckelt" : ""
+          line.ceilingYearly === null ? ", ohne Deckelung" : line.capped ? ", gedeckelt" : ""
         })`,
-        formula: `${line.baseMonthly.toFixed(2)} × ${line.rate} × 12`,
+        formula: `${line.baseYearly.toFixed(2)} × ${line.rate}`,
         amount: line.yearlyAmount,
       });
     });
@@ -220,7 +220,7 @@ export const exportResultsToXlsx = async ({
         ? result.employerShareBreakdown
             .map(
               (l) =>
-                `${l.label}: ${(l.rate * 100).toFixed(2)} % ${l.ceilingMonthly === null ? "(ungedeckelt)" : "(gedeckelt auf BBG)"}`,
+                `${l.label}: ${(l.rate * 100).toFixed(2)} % ${l.ceilingYearly === null ? "(ungedeckelt)" : `(gedeckelt auf ${l.ceilingLabel})`}`,
             )
             .join(" · ")
         : "Einheitliche, BBG-gedeckelte Berechnung je Sozialversicherungszweig (Renten-, Arbeitslosen-, Kranken-, Pflegeversicherung) – identisch für TV-L und TV-Ärzte.",

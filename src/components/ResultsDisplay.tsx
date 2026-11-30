@@ -10,6 +10,7 @@ import {
   DEFAULT_ADDITIONAL_COST_RATES,
   AdditionalCostRates,
   CostMode,
+  formatContributionBasis,
 } from "@/utils/calculations";
 import { CostModeSettings } from "./CostModeSettings";
 import { InfoTooltip } from "./InfoTooltip";
@@ -241,10 +242,7 @@ export const ResultsDisplay = ({
                 <li key={line.key} className="flex flex-col gap-1 p-3 rounded-lg bg-accent/10 border border-accent/20">
                   <div className="flex justify-between gap-2">
                     <span className="font-medium text-foreground">
-                      {(result.jahressonderzahlung > 0 ? 6 : 5) + idx}. {line.label} ({(line.rate * 100).toFixed(2).replace(".", ",")} %
-                      {line.ceilingMonthly !== null
-                        ? `, gedeckelt bei ${formatCurrency(line.ceilingMonthly)}`
-                        : ", ohne Deckelung"})
+                      {(result.jahressonderzahlung > 0 ? 6 : 5) + idx}. {line.label} ({formatContributionBasis(line)})
                       {contributionGlossary[line.key] && (
                         <InfoTooltip
                           text={glossary[contributionGlossary[line.key]!]}
@@ -252,15 +250,20 @@ export const ResultsDisplay = ({
                           className="ml-1"
                         />
                       )}
-                      {line.ceilingMonthly !== null && (
+                      {line.ceilingYearly !== null && (
                         <InfoTooltip text={glossary.ceiling} label="Deckelung" className="ml-1" />
                       )}
                     </span>
                     <span className="font-mono font-semibold text-foreground">+ {formatCurrency(line.yearlyAmount)}</span>
                   </div>
                   <span className="text-xs text-muted-foreground font-mono">
-                    Bemessungsbasis: {formatCurrency(line.baseMonthly)}/Monat
-                    {line.capped ? " (gedeckelt)" : " (volles Monatsentgelt)"} × {line.rate} × 12
+                    Bemessungsbasis: {formatCurrency(line.baseYearly)}/Jahr
+                    {line.ceilingYearly !== null
+                      ? line.capped
+                        ? ` (gedeckelt, ${line.ceilingLabel} ${formatCurrency(line.ceilingYearly)})`
+                        : ` (Jahr inkl. JSZ, ${line.ceilingLabel} ${formatCurrency(line.ceilingYearly)})`
+                      : " (Jahr inkl. JSZ, ohne Deckelung)"}{" "}
+                    × {line.rate}
                   </span>
                   {line.note && <span className="text-xs text-muted-foreground italic">{line.note}</span>}
                 </li>
@@ -451,10 +454,10 @@ export const ResultsDisplay = ({
             {result.employerShareBreakdown.map((line) => (
               <li key={line.key}>
                 {line.label}: {(line.rate * 100).toFixed(2).replace(".", ",")} %
-                {line.ceilingMonthly === null
+                {line.ceilingYearly === null
                   ? " (ungedeckelt)"
                   : line.capped
-                    ? ` (gedeckelt auf ${formatCurrency(line.ceilingMonthly)}/Monat)`
+                    ? ` (gedeckelt auf ${line.ceilingLabel} ${formatCurrency(line.ceilingYearly)}/Jahr)`
                     : ""}{" "}
                 = {formatCurrency(line.yearlyAmount)}
               </li>

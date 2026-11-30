@@ -445,14 +445,14 @@ export const ResultsDisplay = ({
             
             <div className="text-xs text-muted-foreground bg-info/10 p-3 rounded border border-info/20">
               <strong>Hinweis:</strong> DFG-Personalmittelsätze enthalten bereits alle Arbeitgeberanteile, 
-              Sozialversicherungsbeiträge und Jahressonderzahlung. Die Sätze basieren auf Vollzeitbeschäftigung 
+              Sozialversicherungsbeiträge{tariffType === "TVL" ? " und Jahressonderzahlung" : ""}. Die Sätze basieren auf Vollzeitbeschäftigung 
               und werden hier FTE-adjustiert angezeigt.
             </div>
           </div>
         </Card>
       )}
 
-      <PersonnelCostForecast result={result} currentYear={currentYear} />
+      <PersonnelCostForecast result={result} currentYear={currentYear} tariffType={tariffType} grade={grade} stufe={stufe} />
 
       <div className="text-xs text-muted-foreground bg-muted/30 p-4 rounded-lg border border-border">
         <p className="mb-2">

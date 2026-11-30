@@ -1,0 +1,1 @@
+- Multi-year forecast lives in src/utils/forecast.ts and reads tariffPeriods/socialContributions/forecastDefaults from scripts/tariff-config.json; the single calculation (calculations.ts) stays independent. Why: forecast is month-based with validity periods, the single calc is a one-year snapshot.

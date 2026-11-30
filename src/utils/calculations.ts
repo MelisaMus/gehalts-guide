@@ -106,7 +106,7 @@ export interface CalculationResult {
 // Zentral gepflegt in scripts/tariff-config.json unter "socialContributions" (pro Jahr).
 // Bemessungsgrundlage ist das Jahresbrutto INKL. Jahressonderzahlung.
 // ---------------------------------------------------------------------------
-interface SocialYearConfig {
+export interface SocialYearConfig {
   version: string;
   bbgRvAlvYearly: number;
   bbgKvPvYearly: number;
@@ -117,12 +117,15 @@ const SOCIAL_BY_YEAR: Record<string, SocialYearConfig> = Object.fromEntries(
 ) as Record<string, SocialYearConfig>;
 
 export const getSocialContributionConfig = (year?: number): SocialYearConfig => {
-  if (year !== undefined && SOCIAL_BY_YEAR[String(year)]) return SOCIAL_BY_YEAR[String(year)];
-  const latest = Object.keys(SOCIAL_BY_YEAR).sort().pop()!;
-  return SOCIAL_BY_YEAR[latest];
+  const years = Object.keys(SOCIAL_BY_YEAR).map(Number).sort((x, y) => x - y);
+  if (year === undefined) return SOCIAL_BY_YEAR[String(years[0])];
+  if (SOCIAL_BY_YEAR[String(year)]) return SOCIAL_BY_YEAR[String(year)];
+  // Jahr unbekannt: nächstes früheres Jahr, sonst das früheste vorhandene
+  const prior = years.filter((y) => y <= year).pop() ?? years[0];
+  return SOCIAL_BY_YEAR[String(prior)];
 };
 
-export const SOCIAL_CONTRIBUTIONS_YEAR = Number(Object.keys(SOCIAL_BY_YEAR).sort().pop());
+export const SOCIAL_CONTRIBUTIONS_YEAR = Number(Object.keys(SOCIAL_BY_YEAR).sort()[0]);
 export const BBG_RV_ALV_YEARLY = getSocialContributionConfig().bbgRvAlvYearly;
 export const BBG_KV_PV_YEARLY = getSocialContributionConfig().bbgKvPvYearly;
 

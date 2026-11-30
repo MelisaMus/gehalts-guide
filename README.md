@@ -1,6 +1,7 @@
 # Gehalts-Guide – Personalkostenrechner TV-L / TV-Ärzte
 
 🔗 **[Live-Demo ansehen](https://gehalts-guide.vercel.app)**
+![Screenshot des Personalkostenrechners](docs/Bildschirmfoto_30-11-2026_111715_gehalts-guide.vercel.app)
 
 **Problem:** Personalkostenplanung für Drittmittelanträge lief über
 fehleranfällige Excel-Tabellen.

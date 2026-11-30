@@ -14,11 +14,12 @@ import {
   formatContributionBasis,
   JSZ_AERZTE_LABEL,
   vwlStepLabel,
+  VWL_MONTHLY_FULL_TIME,
 } from "@/utils/calculations";
 import { CostModeSettings } from "./CostModeSettings";
 import { InfoTooltip } from "./InfoTooltip";
 import { glossary, contributionGlossary } from "@/lib/glossary";
-import { TrendingUp, Calendar, User, Briefcase, TrendingDown, Minus, Calculator, Download, FileSpreadsheet, Info } from "lucide-react";
+import { TrendingUp, Calendar, User, Briefcase, TrendingDown, Minus, Calculator, Download, FileSpreadsheet, Info, Gift } from "lucide-react";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { ChevronDown } from "lucide-react";
 import { PersonnelCostForecast } from "./PersonnelCostForecast";
@@ -151,8 +152,8 @@ export const ResultsDisplay = ({
 
           <div className="flex justify-between items-center p-4 rounded-lg bg-gradient-to-r from-accent/20 via-accent/15 to-accent/10 border-2 border-accent/30 shadow-sm">
             <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-accent/30">
-                <User className="h-5 w-5 text-accent-foreground" />
+              <div className="p-2 rounded-lg bg-primary/15">
+                <User className="h-5 w-5 text-primary" />
               </div>
               <div className="flex flex-col">
                 <span className="text-sm font-semibold text-card-foreground">{result.employerShareLabel}</span>
@@ -162,7 +163,18 @@ export const ResultsDisplay = ({
                 </span>
               </div>
             </div>
-            <span className="text-xl font-bold text-accent-foreground">{formatCurrency(result.employerShare)}</span>
+            <span className="text-xl font-bold text-foreground">{formatCurrency(result.employerShare)}</span>
+          </div>
+
+          <div className="flex justify-between items-center p-3 rounded-lg bg-muted/50">
+            <div className="flex items-center gap-2">
+              <Gift className="h-4 w-4 text-muted-foreground" />
+              <span className="text-sm font-medium text-muted-foreground">
+                Vermögenswirksame Leistungen (AG-Anteil)
+                <InfoTooltip text={glossary.vwl} label="Vermögenswirksame Leistungen" className="ml-1" />
+              </span>
+            </div>
+            <span className="text-lg font-bold text-foreground">{formatCurrency(result.vwl)}</span>
           </div>
 
           <div className="pt-4 border-t-2 border-border">
@@ -467,6 +479,11 @@ export const ResultsDisplay = ({
             ))}
           </ul>
         )}
+        <p className="mt-2">
+          <strong className="text-foreground">Vermögenswirksame Leistungen (AG-Anteil):</strong>{" "}
+          {formatCurrency(VWL_MONTHLY_FULL_TIME)} pro Monat × {(result.ftePercentage / 100).toFixed(2).replace(".", ",")} VZÄ × 12 ={" "}
+          <strong className="text-foreground">{formatCurrency(result.vwl)}</strong> pro Jahr.
+        </p>
         <p className="mt-2">
           {isFull
             ? "VBL-Umlage und Berufsgenossenschaft sind arbeitgeberspezifisch und in den erweiterten Einstellungen anpassbar."

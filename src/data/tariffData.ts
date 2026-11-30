@@ -41,8 +41,8 @@ export interface TariffYearSources {
 // Wird von scripts/update-tariff-data.ts aus scripts/tariff-config.json geschrieben.
 // Nicht von Hand editieren – Werte in scripts/tariff-config.json pflegen und
 // `bun run scripts/update-tariff-data.ts` ausführen.
-export const TARIFF_CONFIG_VERSION = "1.0.0";
-export const TARIFF_CONFIG_LAST_UPDATED = "2026-07-29";
+export const TARIFF_CONFIG_VERSION = "1.1.0";
+export const TARIFF_CONFIG_LAST_UPDATED = "2026-11-30";
 export const TARIFF_SOURCES: Record<number, TariffYearSources> = {
   2025: {
     version: "2025.1",

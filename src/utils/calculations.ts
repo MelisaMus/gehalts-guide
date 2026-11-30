@@ -88,7 +88,7 @@ export interface CalculationResult {
 
 // @generated:employer-share-start
 // Wird von scripts/update-tariff-data.ts aus scripts/tariff-config.json geschrieben.
-// Config-Version: 1.0.0 (Stand: 2026-07-29).
+// Config-Version: 1.1.0 (Stand: 2026-11-30).
 //
 // DEAKTIVIERTER FALLBACK (nur noch als Rückvergleichs-Referenz):
 // Früher wurde für TV-L eine SV-Pauschale von 28 % auf das volle Jahresbrutto
@@ -164,9 +164,12 @@ const additionalContributionSpecs = (rates: AdditionalCostRates, sc: SocialYearC
     : []),
 ];
 
+/** Kaufmännische Rundung auf Cent (robust gegen Gleitkomma-Artefakte wie 6103,124999…). */
+export const roundCent = (n: number): number => Math.round(Number((n * 100).toPrecision(15))) / 100;
+
 const toLine = (yearlyGross: number, c: ContributionSpec): EmployerContributionLine => {
   const baseYearly = c.ceiling === null ? yearlyGross : Math.min(yearlyGross, c.ceiling);
-  const yearlyAmount = baseYearly * c.rate;
+  const yearlyAmount = roundCent(baseYearly * c.rate);
   return {
     key: c.key,
     label: c.label,
@@ -194,18 +197,18 @@ export const calculateEmployerContributions = (
   const sc = getSocialContributionConfig(year);
   const specs = mode === "full" ? [...statutorySpecs(sc), ...additionalContributionSpecs(rates, sc)] : statutorySpecs(sc);
   const lines = specs.map((c) => toLine(yearlyGrossInclJsz, c));
-  const yearlyTotal = lines.reduce((s, l) => s + l.yearlyAmount, 0);
+  const yearlyTotal = roundCent(lines.reduce((s, l) => s + l.yearlyAmount, 0));
   return { lines, monthlyTotal: yearlyTotal / 12, yearlyTotal };
 };
 
 const fmtDe = (n: number) =>
   new Intl.NumberFormat("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
 
-/** z. B. "9,30 % auf 59.324,12 € (Jahr inkl. JSZ)" bzw. "8,75 % auf 69.750,00 € (gedeckelt, BBG KV)" */
+/** z. B. "9,30 % auf 59.324,12 € – Jahr inkl. JSZ" bzw. "8,75 % auf 69.750,00 € – gedeckelt, BBG KV" */
 export const formatContributionBasis = (line: EmployerContributionLine): string =>
-  `${fmtDe(line.rate * 100)} % auf ${fmtDe(line.baseYearly)} € (${
+  `${fmtDe(line.rate * 100)} % auf ${fmtDe(line.baseYearly)} € – ${
     line.capped ? `gedeckelt, ${line.ceilingLabel}` : "Jahr inkl. JSZ"
-  })`;
+  }`;
 
 export const calculatePersonnelCosts = (
   tariffType: TariffType,
@@ -237,7 +240,8 @@ export const calculatePersonnelCosts = (
     : 0;
 
   // Total gross including Jahressonderzahlung
-  const totalGrossWithBonus = yearlyGross + jahressonderzahlung;
+  // Jahresbrutto kaufmännisch auf Cent gerundet
+  const totalGrossWithBonus = roundCent(yearlyGross + jahressonderzahlung);
 
   // Einheitliche Berechnung für BEIDE Tarifarten (TV-L und TV-Ärzte):
   // je SV-Zweig getrennt und auf die jeweilige BBG gedeckelt. Im Modus "full"
@@ -247,7 +251,7 @@ export const calculatePersonnelCosts = (
   const effectiveEmployerShareRate = employerShare / totalGrossWithBonus;
 
   // Total personnel cost
-  const totalPersonnelCost = totalGrossWithBonus + employerShare;
+  const totalPersonnelCost = roundCent(totalGrossWithBonus + employerShare);
 
   // Source metadata for this calculation
   const yearSources = getTariffSources(year);

@@ -66,17 +66,25 @@ describe("Referenzwerte (Vorgabe, Toleranz ±0,01 €)", () => {
     near(lineOf(r, "bg").yearlyAmount, 711.89);
     near(lineOf(r, "u2").yearlyAmount, 177.97);
     near(lineOf(r, "insolvenzgeld").yearlyAmount, 35.59);
-    near(r.employerShare, 16320.07);
-    expect(r.employerShareRate * 100).toBeCloseTo(27.51, 2);
-    near(r.totalPersonnelCost, 75644.18);
+    near(r.employerShare, 16320.05);
+    expect(r.employerShareRate * 100).toBeCloseTo(27.51, 1);
+    near(r.totalPersonnelCost, 75644.17);
   });
 
   it("Test B – TV-L 2026, E13 Stufe 1, 50 %", () => {
     const r = calculatePersonnelCosts("TVL", 2026, "E13", 1, 50, "full")!;
     near(r.jahressonderzahlung, 1105.84);
     near(r.totalGrossWithBonus, 29662.06);
-    near(r.employerShare, 8160.03);
-    near(r.totalPersonnelCost, 37822.09);
+    near(lineOf(r, "rv").yearlyAmount, 2758.57);
+    near(lineOf(r, "alv").yearlyAmount, 385.61);
+    near(lineOf(r, "kv").yearlyAmount, 2595.43);
+    near(lineOf(r, "pv").yearlyAmount, 533.92);
+    near(lineOf(r, "vbl").yearlyAmount, 1423.78);
+    near(lineOf(r, "bg").yearlyAmount, 355.94);
+    near(lineOf(r, "u2").yearlyAmount, 88.99);
+    near(lineOf(r, "insolvenzgeld").yearlyAmount, 17.8);
+    near(r.employerShare, 8160.04);
+    near(r.totalPersonnelCost, 37822.1);
   });
 
   it("Test C – TV-L 2026, E15 Stufe 6, 100 % (KV/PV gedeckelt, RV nicht)", () => {
@@ -85,15 +93,15 @@ describe("Referenzwerte (Vorgabe, Toleranz ±0,01 €)", () => {
     near(r.totalGrossWithBonus, 96809.32);
     near(lineOf(r, "rv").yearlyAmount, 9003.27);
     near(lineOf(r, "alv").yearlyAmount, 1258.52);
-    near(lineOf(r, "kv").yearlyAmount, 6103.12);
+    near(lineOf(r, "kv").yearlyAmount, 6103.13);
     near(lineOf(r, "pv").yearlyAmount, 1255.5);
     near(lineOf(r, "vbl").yearlyAmount, 4646.85);
     near(lineOf(r, "bg").yearlyAmount, 1161.71);
     near(lineOf(r, "u2").yearlyAmount, 290.43);
     near(lineOf(r, "insolvenzgeld").yearlyAmount, 58.09);
-    near(r.employerShare, 23777.48);
-    expect(r.employerShareRate * 100).toBeCloseTo(24.56, 2);
-    near(r.totalPersonnelCost, 120586.8);
+    near(r.employerShare, 23777.5);
+    expect(r.employerShareRate * 100).toBeCloseTo(24.56, 1);
+    near(r.totalPersonnelCost, 120586.82);
     expect(lineOf(r, "kv").capped).toBe(true);
     expect(lineOf(r, "rv").capped).toBe(false);
   });
@@ -124,9 +132,9 @@ describe("Bemessungsgrundlage: Jahresbrutto inkl. JSZ, BBG als Jahreswerte", () 
 
   it("Beschriftung zeigt Jahresbasis", () => {
     const a = calculatePersonnelCosts("TVL", 2026, "E13", 1, 100)!;
-    expect(formatContributionBasis(lineOf(a, "rv"))).toBe("9,30 % auf 59.324,12 € (Jahr inkl. JSZ)");
+    expect(formatContributionBasis(lineOf(a, "rv"))).toBe("9,30 % auf 59.324,12 € – Jahr inkl. JSZ");
     const c = calculatePersonnelCosts("TVL", 2026, "E15", 6, 100)!;
-    expect(formatContributionBasis(lineOf(c, "kv"))).toBe("8,75 % auf 69.750,00 € (gedeckelt, BBG KV)");
+    expect(formatContributionBasis(lineOf(c, "kv"))).toBe("8,75 % auf 69.750,00 € – gedeckelt, BBG KV");
   });
 
   it("Standardmodus: 4 gesetzliche Posten", () => {

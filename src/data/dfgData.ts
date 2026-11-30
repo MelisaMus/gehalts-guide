@@ -50,7 +50,7 @@ export const getDfgYear = (year: number): (DFGYearlyData & { requestedYear: numb
 const GRADE_ORDER = ["E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "E9a", "E9b", "E10", "E11", "E12", "E13", "E14", "E15", "AE1", "AE2", "AE3", "AE4"];
 const ord = (grade: string, stufe: number) => GRADE_ORDER.indexOf(grade) * 10 + stufe;
 
-export type DfgRangePosition = "unteres Ende" | "innerhalb" | "oberes Ende" | "außerhalb";
+export type DfgRangePosition = "unterhalb der Spanne" | "unteres Ende" | "innerhalb" | "oberes Ende" | "oberhalb der Spanne";
 
 /** Wo liegt die Einstufung in der DFG-Spanne? */
 export const dfgRangePosition = (rate: DFGRate, grade: string, stufe: number): DfgRangePosition | null => {
@@ -58,7 +58,8 @@ export const dfgRangePosition = (rate: DFGRate, grade: string, stufe: number): D
   const v = ord(grade, stufe);
   const lo = ord(...rate.range.from);
   const hi = ord(...rate.range.to);
-  if (v < lo || v > hi) return "außerhalb";
+  if (v < lo) return "unterhalb der Spanne";
+  if (v > hi) return "oberhalb der Spanne";
   if (v === lo) return "unteres Ende";
   if (v === hi) return "oberes Ende";
   return "innerhalb";
@@ -72,8 +73,7 @@ export const findMatchingDFGRate = (tariffType: string, grade: string, stufe: nu
 
   if (tariffType === "TVL") {
     if (grade === "E13") {
-      if (stufe === 2) return by("Doktorand");
-      if (stufe >= 3) return by("Postdoc");
+      return stufe <= 2 ? by("Doktorand") : by("Postdoc");
     }
     if (grade === "E14") {
       if (stufe === 1) return by("Doktorand");
@@ -81,11 +81,12 @@ export const findMatchingDFGRate = (tariffType: string, grade: string, stufe: nu
     }
     if (grade === "E15") return stufe >= 4 ? by("Emmy Noether/Heisenberg") : by("Postdoc");
     if (["E9a", "E9b", "E10", "E11", "E12"].includes(grade)) return by("Sonstige wissenschaftliche MA");
-    if (["E2", "E3", "E4", "E5", "E6", "E7", "E8"].includes(grade)) return by("Nichtwissenschaftliche MA");
+    if (["E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8"].includes(grade)) return by("Nichtwissenschaftliche MA");
   }
 
   if (tariffType === "AERZTE") {
-    if ((grade === "AE1" && stufe >= 2) || (grade === "AE2" && stufe === 1)) return by("Ärztliche wissenschaftliche MA");
+    // Immer die ärztliche Kategorie; die Lage in der Spanne wird separat gekennzeichnet
+    return by("Ärztliche wissenschaftliche MA");
   }
   return null;
 };

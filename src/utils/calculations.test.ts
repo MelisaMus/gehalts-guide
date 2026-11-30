@@ -244,6 +244,6 @@ describe("DFG-Sätze und Spanne", () => {
     const pd = findMatchingDFGRate("TVL", "E14", 3, 2027)!;
     expect(dfgRangePosition(pd, "E14", 3)).toBe("oberes Ende");
     expect(dfgRangePosition(pd, "E13", 5)).toBe("innerhalb");
-    expect(dfgRangePosition(pd, "E14", 5)).toBe("außerhalb");
+    expect(dfgRangePosition(pd, "E14", 5)).toBe("oberhalb der Spanne");
   });
 });

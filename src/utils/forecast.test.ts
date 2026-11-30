@@ -114,6 +114,20 @@ describe("Projektprognose (monatsgenau)", () => {
     expect(y26.dfgPositions).toEqual(["unteres Ende"]);
   });
 
+  it("DFG nicht ausblenden außerhalb der Spanne: Ä 1 S1 2026 unterhalb, 2027 unteres Ende", () => {
+    const f = calculateProjectForecast({
+      tariffType: "AERZTE", grade: "AE1", stufe: 1, stufeSince: monthIndex(2026, 1),
+      ftePercentage: 100, projectStart: monthIndex(2026, 1), durationMonths: 36,
+    });
+    const [y26, y27] = f.calendarYears;
+    near(y26.dfg!, 111000);
+    near(y27.dfg!, 112200);
+    expect(y26.dfgPositions).toEqual(["unterhalb der Spanne"]);
+    expect(y27.dfgPositions).toEqual(["unteres Ende"]);
+    expect(y26.dfgDifference!).toBeGreaterThan(0);
+    expect(y27.dfgDifference!).toBeGreaterThan(0);
+  });
+
   it("VL: 6,65 €/Monat bei Vollzeit, anteilig nach VZÄ", () => {
     const f = calculateProjectForecast({
       tariffType: "TVL", grade: "E13", stufe: 1, stufeSince: monthIndex(2026, 1),

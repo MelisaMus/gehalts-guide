@@ -3,11 +3,30 @@
 🔗 **[Live-Demo ansehen](https://gehalts-guide.vercel.app)**
 ![Screenshot des Personalkostenrechners](https://github.com/MelisaMus/gehalts-guide/blob/main/Bildschirmfoto_30-11-2026_111715_gehalts-guide.vercel.app.jpeg)
 
-**Problem:** Personalkostenplanung für Drittmittelanträge lief über
-fehleranfällige Excel-Tabellen.
-**Lösung:** Webrechner mit aktuellen Tabellenwerten, Arbeitgeberanteilen
-und Jahresprojektion.
-**Für wen:** Verwaltung, Projektleitungen, Personalcontrolling.
+## Worum es geht
+
+- **Problem:** Personalkosten für Drittmittelanträge wurden in fehleranfälligen
+  Excel-Tabellen kalkuliert – mit veralteten Tabellenwerten und manuellen Aufschlägen.
+- **Lösung:** Ein Webrechner mit aktuellen Entgelttabellen, Arbeitgeberanteilen
+  und Szenarien für mehrere Personen.
+- **Für wen:** Verwaltung, Projektleitungen, Personalcontrolling.
+
+Entstanden aus meiner Arbeit in der Projektverwaltung und im Controlling an
+Forschungseinrichtungen.
+
+## Funktionen
+
+- TV-L und TV-Ärzte, Tarifjahr 2026
+- Entgeltgruppe, Erfahrungsstufe und Stellenanteil (VZÄ)
+- Einzelberechnung und Szenario mit mehreren Personen
+- Ausweis von Brutto, Arbeitgeberanteil und Gesamtkosten
+
+> Hinweis: Orientierungswerte, keine verbindliche Auskunft.
+
+
+## Technik
+
+TypeScript · React · Vite · Deployment über Vercel · entwickelt mit KI-Unterstützung
 
 ---
 
